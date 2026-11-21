@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <color name="background_dark">#0f1220</color>
+  <color name="hud_active">#ffc53d</color>
+  <color name="hud_alert">#ff6b6b</color>
+  <color name="hud_background">#f20d1426</color>
+  <color name="hud_good">#5ee08a</color>
+  <color name="hud_info">#7ec8ff</color>
+  <color name="hud_muted">#9aa3b2</color>
+  <color name="hud_next">#8fe9f5</color>
+  <color name="hud_star">#ffd700</color>
+  <color name="hud_warn">#ff9f43</color>
+  <color name="outline">#2e3450</color>
+  <color name="primary_container">#4a1a28</color>
+  <color name="status_stopped">#9aa3b2</color>
+  <color name="status_warn">#ff9f43</color>
+  <color name="success_green">#2fbf71</color>
+  <color name="surface_dark">#181c2e</color>
+  <color name="text_muted">#8c93a8</color>
+  <color name="tile_dark">#232842</color>
+  <color name="whatnot_primary">#ff4d6d</color>
+  <color name="white">#ffffffff</color>
+  <string name="accessibility_service_description">This service monitors the Whatnot app for giveaways and automatically enters them for you. It watches for the giveaway button and taps it when detected.</string>
+  <string name="action_pause">Pause</string>
+  <string name="action_resume">Resume</string>
+  <string name="action_stop">Stop</string>
+  <string name="app_name">Whatnot Giveaway Bot</string>
+  <string name="appbar_scrolling_view_behavior">com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior</string>
+  <string name="board_legend">SURE: the bot saw it go up - it rolls when the time shown runs out, or a few seconds after. TIMED: rolls within the minute between the two times shown. WINDOW: can roll any time between the two times shown, \"now\" meaning any second. EMPTY: counts down to the next look.</string>
+  <string name="build_line">Build %1$s</string>
+  <string name="calibrate_cancel">Cancel calibration</string>
+  <string name="calibrate_captured_next">Got %1$s. Now tap: %2$s</string>
+  <string name="calibrate_complete">All three targets are measured on this device. Recalibrate any time the layout changes.</string>
+  <string name="calibrate_done">Calibration complete. The bot will use these positions.</string>
+  <string name="calibrate_how_title">How it works</string>
+  <string name="calibrate_intro">The bot needs to know where three things sit on your screen. Open a stream with a giveaway up, tap Start calibration, then in Whatnot tap each one in order. The bot records where you tapped.</string>
+  <string name="calibrate_needs_service">Enable the Accessibility Service first</string>
+  <string name="calibrate_now_tap">Now tap: %1$s</string>
+  <string name="calibrate_open_manually">Calibration is on. Switch to Whatnot yourself and tap the Giveaway badge.</string>
+  <string name="calibrate_open_whatnot">Open Whatnot</string>
+  <string name="calibrate_reset">Reset to defaults</string>
+  <string name="calibrate_reset_done">Reset to the built-in positions</string>
+  <string name="calibrate_source_default">· default</string>
+  <string name="calibrate_source_measured">· measured</string>
+  <string name="calibrate_start">Start calibration</string>
+  <string name="calibrate_target_dismiss">the collapse arrow on the card</string>
+  <string name="calibrate_target_enter">the Enter Giveaway button</string>
+  <string name="calibrate_target_line">%1$s — (%2$d, %3$d) %4$s</string>
+  <string name="calibrate_target_open">the Giveaway badge</string>
+  <string name="calibrate_targets_title">Current positions</string>
+  <string name="calibrate_title">Tap positions</string>
+  <string name="close">Close</string>
+  <string name="disclaimer">Use responsibly. May violate Whatnot ToS.</string>
+  <string name="end_run">Stop and close the floating button</string>
+  <string name="followed_none_live">Fewer than 2 followed hosts are live. Looking again in %d min</string>
+  <string name="followed_reading">Reading Followed Hosts for hosts that are live</string>
+  <string name="hosts_auto">Let the bot add and drop hosts</string>
+  <string name="hosts_auto_off">OFF: the bot rotates every host switched on below, or the first 8 live on Followed Hosts. It still grades every host, and saves a host report with recommended changes to Downloads when it stops.</string>
+  <string name="hosts_auto_on">ON: the bot rotates up to %1$d hosts: from the hosts switched on below, or the first %1$d live on Followed Hosts. Hosts that are offline, never have a giveaway up, or have giveaways you cannot enter are set aside and tried again later. Slow hosts are swapped for better ones waiting. A host you are in a giveaway on is never dropped. A host report is saved to Downloads when the bot stops.</string>
+  <string name="hosts_save">Save to Downloads</string>
+  <string name="hosts_save_failed">Could not save to Downloads</string>
+  <string name="hosts_saved">Host report saved to Downloads: %1$s</string>
+  <string name="hosts_share">Share</string>
+  <string name="hosts_title">Host report</string>
+  <string name="hosts_waiting">waiting for a place</string>
+  <string name="instructions">1. Finish any setup steps shown at the top.\n\n2. Add seller usernames: enough that about 7 to 8 are live at any time. That is 12 to 14 sellers who are live most of the day, or 20 to 25 who go live once a day. The bot looks again at each offline seller every 15 minutes - or, when their profile lists one for today or tomorrow, as it starts. Show links work too, but stop working when the show ends. Or pick Streams: Followed hosts, and the bot opens Followed Hosts on Whatnot and takes the first 8 hosts live there instead of your list. Every 15 minutes, if any of them went offline, it reads the page again and swaps in ones that are live.\n\n3. Star the big-prize streams: when two rolls clash, a starred one wins.\n\n4. Pick how long to run and a mode, and tap Start. Whatnot opens and the bot takes the streams in turn. Original: where a giveaway is up it enters and stays until it rolls and the next one goes up - so it knows that next roll to the second - before it looks at the next stream. It never leaves a roll that could come any moment to look around. Fast &amp; Furious: a quick first look at every stream comes first, entering what is up, and only then does it sit through rolls; after each roll it waits up to 30s for the next post, to time it. Either way it looks at the other streams in the time it knows is free, and goes back to each stream just before its roll. Switching mode while it runs keeps every timer.\n\n5. Leave Whatnot any time: the bot brings it back for rolls it is in. Tap the floating button to pause, hold it to shrink the board.\n\n6. On the board, every stream has a word. SURE: the bot saw the giveaway go up, so it knows when it rolls - a solid green bar and one time, and the roll comes when it runs out or a few seconds after. WINDOW: the giveaway was already up when the bot found it, so it can roll any time between the two times shown - a hollow amber bar, like 0:23-3:56, or now-1:50 once it can roll any second. TIMED: a window a minute or less wide, in green - the bot knows the minute it rolls in, and nothing can roll before the first time shown. EMPTY: nothing up when the bot last looked - its grey bar counts down to the next look, then it says which roll the look waits for. NEW, NOT IN and OFFLINE say in words what is going on there. At the top: what the bot is doing, why, and the next roll elsewhere.</string>
+  <string name="instructions_title">How it works</string>
+  <string name="log_card_title">Activity</string>
+  <string name="log_empty">The log is empty</string>
+  <string name="log_full">Full log</string>
+  <string name="log_recent_empty">Nothing yet. What the bot does shows up here.</string>
+  <string name="log_save">Save .txt</string>
+  <string name="log_save_failed">Could not save to Downloads on this phone - share it instead</string>
+  <string name="log_saved">Saved to Downloads: %1$s</string>
+  <string name="log_share">Share log</string>
+  <string name="log_title">Bot log</string>
+  <string name="menu_calibrate">Tap positions</string>
+  <string name="menu_help">How it works</string>
+  <string name="menu_hosts">Host report</string>
+  <string name="menu_log">Full log</string>
+  <string name="menu_report">Run report</string>
+  <string name="menu_reset">Start over</string>
+  <string name="mode">Mode</string>
+  <string name="mode_fast">Fast &amp; Furious</string>
+  <string name="mode_fast_line">Timers first. A quick first look at every stream, entering what is up, before it sits through any roll. Waits up to 30s after each roll for the repost that times the next one.</string>
+  <string name="mode_original">Original</string>
+  <string name="mode_original_line">Rolls first. Waits out each stream\'s roll, and the repost that times the next one, before it looks at the next stream. Never leaves a roll that could come any second.</string>
+  <string name="notification_channel_description">Whatnot Giveaway Bot is running</string>
+  <string name="notification_channel_name">Giveaway Bot Service</string>
+  <string name="notification_counts">%1$d entered · %2$d rolls this run</string>
+  <string name="notification_paused_title">Paused</string>
+  <string name="notification_running_title">Running</string>
+  <string name="overlay_cooldown">Next %1$s · %2$d</string>
+  <string name="overlay_entering">Entering…</string>
+  <string name="overlay_paused">Paused</string>
+  <string name="overlay_toggle_description">Giveaway Bot Toggle</string>
+  <string name="overlay_watching">Watching · %d</string>
+  <string name="pill_not_connected">NOT CONNECTED</string>
+  <string name="pill_paused">PAUSED</string>
+  <string name="pill_running">RUNNING</string>
+  <string name="pill_setup">SET UP</string>
+  <string name="pill_stopped">STOPPED</string>
+  <string name="report_footer">\n\nAlso written to the log every 30 minutes and when the bot stops, so a saved log carries it.</string>
+  <string name="report_none">No run going. Start the bot with streams in the list, and its figures show here.</string>
+  <string name="report_title">This run, measured</string>
+  <string name="reset_confirm">Reset</string>
+  <string name="reset_dialog_title">Reset the bot</string>
+  <string name="reset_done">Reset. %1$s</string>
+  <string name="reset_done_running">The bot is starting over.</string>
+  <string name="reset_done_stopped">It starts fresh next time you tap Start.</string>
+  <string name="reset_item_counts">Counts: giveaways entered, rolls, this run</string>
+  <string name="reset_item_learned">Stream timers and what it learned about each stream</string>
+  <string name="reset_item_log">The log</string>
+  <string name="reset_item_streams">The stream list</string>
+  <string name="reset_item_taps">Tap positions (back to the defaults)</string>
+  <string name="reset_nothing">Nothing picked, nothing reset</string>
+  <string name="resume_bot">Resume</string>
+  <string name="rotation_add">Add stream</string>
+  <string name="rotation_add_duplicate">Already in the list</string>
+  <string name="rotation_add_full">The list is full (%d streams)</string>
+  <string name="rotation_add_hint">Seller username or show link</string>
+  <string name="rotation_add_invalid">Type a seller\'s username, like cardboard47, or paste a show link</string>
+  <string name="rotation_away">Rotation paused · open Whatnot</string>
+  <string name="rotation_card_title">Streams</string>
+  <string name="rotation_count">%1$d of %2$d on</string>
+  <string name="rotation_edit">Edit as text</string>
+  <string name="rotation_edit_close">Done</string>
+  <string name="rotation_empty">Add the sellers to rotate between. Star the big-prize ones: when two rolls clash, a starred stream wins.</string>
+  <string name="rotation_example">cardboard47 *\nwethehobby\nbackyardrips</string>
+  <string name="rotation_hint">One stream per line: the seller\'s username (never changes, e.g. cardboard47) or a show link (Share → Copy link, a little faster but new every show). Add * for big-prize streams, e.g. cardboard47 *</string>
+  <string name="rotation_link">show link</string>
+  <string name="rotation_off">Turn on at least 2 streams to rotate. With one or none, the bot stays on the stream you have open.</string>
+  <string name="rotation_profile">username</string>
+  <string name="rotation_remove">Remove</string>
+  <string name="rotation_removed">Removed %s</string>
+  <string name="rotation_save">Save streams</string>
+  <string name="rotation_saved">Saved %d streams</string>
+  <string name="rotation_star">Star: wins when two rolls clash</string>
+  <string name="rotation_tip_few">Tip: 7 to 8 streams catches the most rolls an hour. With fewer, the bot sits idle between rolls.</string>
+  <string name="rotation_tip_few_usernames">Tip: about 7 to 8 sellers live at once catches the most rolls an hour. Some are always offline, so list at least 12, and 20 to 25 if your sellers go live once a day.</string>
+  <string name="rotation_tip_links">Tip: show links stop working when the show ends. For runs of more than an hour or two, use the seller\'s username instead.</string>
+  <string name="rotation_tip_many">Tip: past 8 streams, rolls clash more and each stream is checked less often. 7 to 8 catches the most.</string>
+  <string name="rotation_tip_many_usernames">Tip: past 25 usernames, checking the offline sellers starts to cost rolls. 12 to 25 catches the most.</string>
+  <string name="rotation_unnamed">not visited yet</string>
+  <string name="run_for">Run for</string>
+  <string name="run_for_2h">2h</string>
+  <string name="run_for_4h">4h</string>
+  <string name="run_for_8h">8h</string>
+  <string name="run_for_ever">Until stopped</string>
+  <string name="setup_accessibility">Accessibility</string>
+  <string name="setup_accessibility_why">Lets the bot read Whatnot and tap Enter</string>
+  <string name="setup_allow">Allow</string>
+  <string name="setup_battery">Battery unrestricted</string>
+  <string name="setup_battery_why">Stops Android pausing the bot on long runs</string>
+  <string name="setup_calibrate">Tap positions</string>
+  <string name="setup_calibrate_why">Measure where Whatnot\'s buttons sit on this phone</string>
+  <string name="setup_measure">Measure</string>
+  <string name="setup_notifications">Notifications</string>
+  <string name="setup_notifications_why">Shows the bot is running, with a Pause button</string>
+  <string name="setup_overlay">Display over other apps</string>
+  <string name="setup_overlay_why">Shows the countdown board over Whatnot</string>
+  <string name="setup_recommended">Optional, but they keep a long run going.</string>
+  <string name="setup_title">Finish setup</string>
+  <string name="setup_title_recommended">Recommended for long runs</string>
+  <string name="setup_turn_on">Turn on</string>
+  <string name="source">Streams</string>
+  <string name="source_followed">Followed hosts</string>
+  <string name="source_followed_line">Opens Followed Hosts on Whatnot, taps the first live show and swipes through the live streams, and rotates between the first 8 hosts it finds (16 with "Let the bot add and drop hosts" on, skipping hosts it has set aside). Every 15 minutes, if any of them went offline, it reads the page again and swaps in hosts that are live. Your list below is kept for when you switch back.</string>
+  <string name="source_list">My list</string>
+  <string name="source_list_line">Rotates between the streams in your list below.</string>
+  <string name="start_bot">Start Bot</string>
+  <string name="stat_entered">entered</string>
+  <string name="stat_rate">rolls / hour</string>
+  <string name="stat_rolls">rolls in</string>
+  <string name="stat_time">running</string>
+  <string name="stats_entrants">~%d in each</string>
+  <string name="stats_no_repost">%d rolls with no repost</string>
+  <string name="stats_repost">reposts ~%ds</string>
+  <string name="stats_rolls">%d rolls attended</string>
+  <string name="status_detail_away">Whatnot is not on screen. The bot waits, and brings Whatnot back for any roll it is in.</string>
+  <string name="status_detail_not_connected">Android stopped the service. In Accessibility settings, turn Whatnot Giveaway Bot off and on again.</string>
+  <string name="status_detail_single">Fewer than 2 streams in the list: the bot stays on whatever stream you have open.</string>
+  <string name="status_line_not_connected">Accessibility is on, but the bot\'s service is not connected.</string>
+  <string name="status_line_paused">Paused. The floating button is still up.</string>
+  <string name="status_line_rotating">Rotating %d streams</string>
+  <string name="status_line_setup">Finish the setup above to start</string>
+  <string name="status_line_stopped">Not running</string>
+  <string name="status_line_watching">Watching the stream on screen</string>
+  <string name="status_stops_at">stops at %s</string>
+  <string name="stop_bot">Stop Bot</string>
+  <string name="totals_line">All time: %1$d giveaways entered · %2$d rolls attended</string>
+  <string name="undo">Undo</string>
+  <plurals name="setup_required">
+        <item quantity="one">%d step before the bot can run.</item>
+        <item quantity="other">%d steps before the bot can run.</item>
+    </plurals>
+  <style name="Card" parent="@style/Widget.Material3.CardView.Filled">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="cardBackgroundColor">@color/surface_dark</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+  <style name="CardBody" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+  <style name="CardInner" parent="">
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">18dp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+  <style name="CardTitle" parent="">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+  <style name="RunChip" parent="@style/Widget.Material3.Chip.Filter">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+    </style>
+  <style name="SetupLabel" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+  <style name="SetupRow" parent="">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+    </style>
+  <style name="SetupText" parent="">
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">12dp</item>
+    </style>
+  <style name="SetupWhy" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+    </style>
+  <style name="SmallButton" parent="@style/Widget.Material3.Button">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:backgroundTint">@color/whatnot_primary</item>
+        <item name="backgroundTint">@color/whatnot_primary</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+  <style name="StatLabel" parent="">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+  <style name="StatNumber" parent="">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+  <style name="StatTile" parent="">
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/tile_background</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+  <style name="TextAction" parent="@style/Widget.Material3.Button.TextButton">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/whatnot_primary</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+  <style name="Theme.WhatnotBot" parent="@style/Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorBackground">@color/background_dark</item>
+        <item name="android:windowBackground">@color/background_dark</item>
+        <item name="android:statusBarColor">@color/background_dark</item>
+        <item name="android:navigationBarColor">@color/background_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorOnSurfaceVariant">@color/text_muted</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorPrimary">@color/whatnot_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_container</item>
+        <item name="colorSecondary">@color/success_green</item>
+        <item name="colorSecondaryContainer">@color/tile_dark</item>
+        <item name="colorSurface">@color/surface_dark</item>
+        <item name="colorSurfaceVariant">@color/tile_dark</item>
+    </style>
+  <style name="Theme.WhatnotBot.WithBar" parent="@style/Theme.Material3.Dark">
+        <item name="android:colorBackground">@color/background_dark</item>
+        <item name="android:windowBackground">@color/background_dark</item>
+        <item name="android:statusBarColor">@color/background_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorPrimary">@color/whatnot_primary</item>
+        <item name="colorSurface">@color/surface_dark</item>
+    </style>
+</resources>

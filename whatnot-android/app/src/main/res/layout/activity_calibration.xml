@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/background_dark"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <com.google.android.material.card.MaterialCardView style="@style/Card">
+            <LinearLayout style="@style/CardInner">
+                <TextView
+                    android:text="@string/calibrate_how_title"
+                    style="@style/CardTitle"/>
+                <TextView
+                    android:textSize="14sp"
+                    android:id="@+id/calibrationInstructions"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/calibrate_intro"
+                    android:lineSpacingExtra="4dp"
+                    style="@style/CardBody"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView style="@style/Card">
+            <LinearLayout style="@style/CardInner">
+                <TextView
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/calibrate_targets_title"
+                    style="@style/CardTitle"/>
+                <TextView
+                    android:textSize="14sp"
+                    android:id="@+id/targetOpen"
+                    android:layout_marginBottom="8dp"
+                    style="@style/CardBody"/>
+                <TextView
+                    android:textSize="14sp"
+                    android:id="@+id/targetEnter"
+                    android:layout_marginBottom="8dp"
+                    style="@style/CardBody"/>
+                <TextView
+                    android:textSize="14sp"
+                    android:id="@+id/targetDismiss"
+                    style="@style/CardBody"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:textSize="16sp"
+            android:id="@+id/btnStartCalibration"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="4dp"
+            android:text="@string/calibrate_start"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:textAllCaps="false"
+            app:backgroundTint="@color/success_green"
+            app:cornerRadius="16dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenWhatnot"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/calibrate_open_whatnot"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:textAllCaps="false"
+            app:backgroundTint="@color/tile_dark"
+            app:cornerRadius="14dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnResetCalibration"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:text="@string/calibrate_reset"
+            android:textAllCaps="false"
+            style="@style/TextAction"/>
+    </LinearLayout>
+</ScrollView>
