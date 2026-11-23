@@ -1,314 +1,194 @@
 package com.whatnotbot.giveaway;
 
-import android.content.Context;
-import kotlin.Metadata;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.graphics.Point;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
-import com.whatnotbot.giveaway.Calibration;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
-import kotlin.NoWhenBranchMatchedException;
 import kotlin.Unit;
-import kotlin.collections.CollectionsKt;
 import kotlin.jvm.functions.Function0;
-import kotlin.jvm.internal.Intrinsics;
-import kotlin.text.StringsKt;
 
+/**
+ * Tap positions: what the bot presses and swipes on this phone, where each fallback tap
+ * lands and where that position came from, the last taps it made by position, and the
+ * guided recorder for the three fallback positions.
+ */
 public final class CalibrationActivity extends AppCompatActivity {
     private static final String WHATNOT_PACKAGE = "com.whatnot.whatnot";
-    private Button btnOpenWhatnot;
-    private Button btnReset;
-    private Button btnStart;
-    private final Function0<Unit> calibrationListener = new Function0<Unit>() { // from class: com.whatnotbot.giveaway.CalibrationActivity$calibrationListener$1
-        @Override // kotlin.jvm.functions.Function0
-        public /* bridge */ /* synthetic */ Unit invoke() {
-            invoke2();
-            return Unit.INSTANCE;
-        }
-
-        /* renamed from: invoke, reason: avoid collision after fix types in other method */
-        public final void invoke2() {
-            CalibrationActivity.this.render();
-        }
-    };
     private TextView instructions;
-    private TextView targetDismiss;
-    private TextView targetEnter;
     private TextView targetOpen;
+    private TextView targetEnter;
+    private TextView targetDismiss;
+    private TextView screenLine;
+    private TextView pressList;
+    private TextView recentTaps;
+    private Button btnStart;
 
-    public /* synthetic */ class WhenMappings {
-        public static final /* synthetic */ int[] $EnumSwitchMapping$0;
+    private final Function0<Unit> calibrationListener = () -> {
+        render();
+        return Unit.INSTANCE;
+    };
 
-        static {
-            int[] iArr = new int[Calibration.Target.values().length];
-            try {
-                iArr[Calibration.Target.OPEN.ordinal()] = 1;
-            } catch (NoSuchFieldError e) {
-            }
-            try {
-                iArr[Calibration.Target.ENTER.ordinal()] = 2;
-            } catch (NoSuchFieldError e2) {
-            }
-            try {
-                iArr[Calibration.Target.DISMISS.ordinal()] = 3;
-            } catch (NoSuchFieldError e3) {
-            }
-            $EnumSwitchMapping$0 = iArr;
-        }
-    }
-
-    @Override // androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_calibration);
         setTitle(getString(R.string.calibrate_title));
-        ActionBar supportActionBar = getSupportActionBar();
-        if (supportActionBar != null) {
-            supportActionBar.setDisplayHomeAsUpEnabled(true);
-        }
+        ActionBar bar = getSupportActionBar();
+        if (bar != null) bar.setDisplayHomeAsUpEnabled(true);
         Calibration.INSTANCE.init(this);
-        View findViewById = findViewById(R.id.calibrationInstructions);
-        Intrinsics.checkNotNullExpressionValue(findViewById, "findViewById(...)");
-        this.instructions = (TextView) findViewById;
-        View findViewById2 = findViewById(R.id.targetOpen);
-        Intrinsics.checkNotNullExpressionValue(findViewById2, "findViewById(...)");
-        this.targetOpen = (TextView) findViewById2;
-        View findViewById3 = findViewById(R.id.targetEnter);
-        Intrinsics.checkNotNullExpressionValue(findViewById3, "findViewById(...)");
-        this.targetEnter = (TextView) findViewById3;
-        View findViewById4 = findViewById(R.id.targetDismiss);
-        Intrinsics.checkNotNullExpressionValue(findViewById4, "findViewById(...)");
-        this.targetDismiss = (TextView) findViewById4;
-        View findViewById5 = findViewById(R.id.btnStartCalibration);
-        Intrinsics.checkNotNullExpressionValue(findViewById5, "findViewById(...)");
-        this.btnStart = (Button) findViewById5;
-        View findViewById6 = findViewById(R.id.btnOpenWhatnot);
-        Intrinsics.checkNotNullExpressionValue(findViewById6, "findViewById(...)");
-        this.btnOpenWhatnot = (Button) findViewById6;
-        View findViewById7 = findViewById(R.id.btnResetCalibration);
-        Intrinsics.checkNotNullExpressionValue(findViewById7, "findViewById(...)");
-        this.btnReset = (Button) findViewById7;
-        Button button = this.btnStart;
-        Button button2 = null;
-        if (button == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("btnStart");
-            button = null;
-        }
-        button.setOnClickListener(new View.OnClickListener() { // from class: com.whatnotbot.giveaway.CalibrationActivity$$ExternalSyntheticLambda0
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                CalibrationActivity.onCreate$lambda$0(CalibrationActivity.this, view);
-            }
-        });
-        Button button3 = this.btnOpenWhatnot;
-        if (button3 == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("btnOpenWhatnot");
-            button3 = null;
-        }
-        button3.setOnClickListener(new View.OnClickListener() { // from class: com.whatnotbot.giveaway.CalibrationActivity$$ExternalSyntheticLambda1
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                CalibrationActivity.onCreate$lambda$1(CalibrationActivity.this, view);
-            }
-        });
-        Button button4 = this.btnReset;
-        if (button4 == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("btnReset");
-        } else {
-            button2 = button4;
-        }
-        button2.setOnClickListener(new View.OnClickListener() { // from class: com.whatnotbot.giveaway.CalibrationActivity$$ExternalSyntheticLambda2
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                CalibrationActivity.onCreate$lambda$2(CalibrationActivity.this, view);
-            }
+        instructions = findViewById(R.id.calibrationInstructions);
+        targetOpen = findViewById(R.id.targetOpen);
+        targetEnter = findViewById(R.id.targetEnter);
+        targetDismiss = findViewById(R.id.targetDismiss);
+        screenLine = findViewById(R.id.screenLine);
+        pressList = findViewById(R.id.pressList);
+        recentTaps = findViewById(R.id.recentTaps);
+        btnStart = findViewById(R.id.btnStartCalibration);
+        btnStart.setOnClickListener(v -> toggleRecording());
+        ((Button) findViewById(R.id.btnOpenWhatnot)).setOnClickListener(v -> openWhatnot());
+        ((Button) findViewById(R.id.btnResetCalibration)).setOnClickListener(v -> {
+            Calibration.INSTANCE.reset();
+            BotLog.append$default(BotLog.INSTANCE, this, "Tap positions: recorded positions forgotten (by you)", null, 4, null);
+            Toast.makeText(this, R.string.calibrate_reset_done, Toast.LENGTH_LONG).show();
+            render();
         });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public static final void onCreate$lambda$0(CalibrationActivity this$0, View it) {
-        Intrinsics.checkNotNullParameter(this$0, "this$0");
-        this$0.toggleCapture();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public static final void onCreate$lambda$1(CalibrationActivity this$0, View it) {
-        Intrinsics.checkNotNullParameter(this$0, "this$0");
-        this$0.openWhatnot();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public static final void onCreate$lambda$2(CalibrationActivity this$0, View it) {
-        Intrinsics.checkNotNullParameter(this$0, "this$0");
-        Calibration.INSTANCE.reset();
-        Toast.makeText(this$0, R.string.calibrate_reset_done, 0).show();
-    }
-
-    @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
+    @Override
     protected void onStart() {
         super.onStart();
-        Calibration.INSTANCE.addListener(this.calibrationListener);
+        Calibration.INSTANCE.addListener(calibrationListener);
         render();
     }
 
-    @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
+    @Override
     protected void onStop() {
-        Calibration.INSTANCE.removeListener(this.calibrationListener);
+        Calibration.INSTANCE.removeListener(calibrationListener);
         super.onStop();
     }
 
-    @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
-    protected void onDestroy() {
-        if (isFinishing() && Calibration.INSTANCE.getCapturing()) {
-            Calibration.INSTANCE.cancel();
-        }
-        super.onDestroy();
-    }
-
-    @Override // androidx.appcompat.app.AppCompatActivity
+    @Override
     public boolean onSupportNavigateUp() {
         finish();
         return true;
     }
 
-    private final void toggleCapture() {
+    private void toggleRecording() {
+        GiveawayAccessibilityService service = GiveawayAccessibilityService.INSTANCE.getInstance();
+        if (service == null) {
+            Toast.makeText(this, R.string.calibrate_needs_service, Toast.LENGTH_LONG).show();
+            return;
+        }
         if (Calibration.INSTANCE.getCapturing()) {
-            Calibration.INSTANCE.cancel();
+            service.stopRecorder();
         } else {
-            if (GiveawayAccessibilityService.INSTANCE.getInstance() == null) {
-                Toast.makeText(this, R.string.calibrate_needs_service, 1).show();
-                return;
-            }
-            Calibration.INSTANCE.begin();
-            BotLog.append$default(BotLog.INSTANCE, this, "Calibration started, waiting for taps in Whatnot", null, 4, null);
+            service.startRecorder();
             openWhatnot();
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public final void render() {
-        String string;
-        boolean capturing = Calibration.INSTANCE.getCapturing();
-        Calibration.Target next = Calibration.INSTANCE.getNextTarget();
-        TextView textView = this.instructions;
-        TextView textView2 = null;
-        if (textView == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("instructions");
-            textView = null;
-        }
-        if (!capturing || next == null) {
-            string = Calibration.INSTANCE.isCalibrated() ? getString(R.string.calibrate_complete) : getString(R.string.calibrate_intro);
+    private void render() {
+        Calibration c = Calibration.INSTANCE;
+        Calibration.Target next = c.getNextTarget();
+        if (c.getCapturing() && next != null) {
+            instructions.setText(getString(R.string.calibrate_recording, next.ordinal() + 1, getString(promptFor(next))));
         } else {
-            string = getString(R.string.calibrate_now_tap, new Object[]{getString(promptFor(next))});
+            instructions.setText(c.isCalibrated() ? getString(R.string.calibrate_complete) : getString(R.string.calibrate_intro));
         }
-        textView.setText(string);
-        Button button = this.btnStart;
-        if (button == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("btnStart");
-            button = null;
-        }
-        button.setText(capturing ? R.string.calibrate_cancel : R.string.calibrate_start);
-        TextView textView3 = this.targetOpen;
-        if (textView3 == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("targetOpen");
-            textView3 = null;
-        }
-        renderTarget(textView3, Calibration.Target.OPEN);
-        TextView textView4 = this.targetEnter;
-        if (textView4 == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("targetEnter");
-            textView4 = null;
-        }
-        renderTarget(textView4, Calibration.Target.ENTER);
-        TextView textView5 = this.targetDismiss;
-        if (textView5 == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("targetDismiss");
-        } else {
-            textView2 = textView5;
-        }
-        renderTarget(textView2, Calibration.Target.DISMISS);
+        btnStart.setText(c.getCapturing() ? R.string.calibrate_cancel : R.string.calibrate_start);
+        targetOpen.setText(targetLine(Calibration.Target.OPEN));
+        targetEnter.setText(targetLine(Calibration.Target.ENTER));
+        targetDismiss.setText(targetLine(Calibration.Target.DISMISS));
+        screenLine.setText("This phone's screen: " + c.getScreenW() + " × " + c.getScreenH() + " pixels. Positions are (across, down) from the top left corner.");
+        pressList.setText(pressList());
+        recentTaps.setText(recentTaps());
     }
 
-    private final void renderTarget(TextView view, Calibration.Target target) {
-        Point point = Calibration.INSTANCE.point(target);
-        String source = getString(Calibration.INSTANCE.isCaptured(target) ? R.string.calibrate_source_measured : R.string.calibrate_source_default);
-        Intrinsics.checkNotNullExpressionValue(source, "getString(...)");
-        view.setText(getString(R.string.calibrate_target_line, new Object[]{getString(promptFor(target)), Integer.valueOf(point.x), Integer.valueOf(point.y), source}));
-    }
-
-    private final int promptFor(Calibration.Target target) {
-        switch (WhenMappings.$EnumSwitchMapping$0[target.ordinal()]) {
-            case 1:
-                return R.string.calibrate_target_open;
-            case 2:
-                return R.string.calibrate_target_enter;
-            case 3:
-                return R.string.calibrate_target_dismiss;
+    private String targetLine(Calibration.Target t) {
+        Calibration c = Calibration.INSTANCE;
+        Point p = c.point(t);
+        String what = getString(promptFor(t));
+        what = Character.toUpperCase(what.charAt(0)) + what.substring(1);
+        switch (c.source(t)) {
+            case MEASURED:
+                return "✓ " + what + ": (" + p.x + ", " + p.y + ") - recorded on this phone";
+            case OTHER_SCREEN: {
+                int w = c.recordedWidth(t);
+                return "! " + what + ": (" + p.x + ", " + p.y + ") - built-in. The recorded one is from "
+                    + (w > 0 ? "a " + w + " × " + c.recordedHeight(t) + " screen" : "an older version or another phone")
+                    + " and is not used: record it again";
+            }
             default:
-                throw new NoWhenBranchMatchedException();
+                return "• " + what + ": (" + p.x + ", " + p.y + ") - built-in, scaled to this screen. Not recorded yet";
         }
     }
 
-    private final void openWhatnot() {
-        Intent intent = whatnotLaunchIntent();
-        if (intent == null) {
-            BotLog.append$default(BotLog.INSTANCE, this, "Could not resolve a launch intent for Whatnot", null, 4, null);
-            Toast.makeText(this, R.string.calibrate_open_manually, 1).show();
-        } else {
-            intent.addFlags(268435456);
-            startActivity(intent);
-        }
+    /** Every press and swipe, with the exact positions on this screen. */
+    private String pressList() {
+        Calibration c = Calibration.INSTANCE;
+        int w = c.getScreenW(), h = c.getScreenH();
+        Point open = c.point(Calibration.Target.OPEN), enter = c.point(Calibration.Target.ENTER), close = c.point(Calibration.Target.DISMISS);
+        List<String> l = new ArrayList<>();
+        l.add("1. Open the giveaway card: finds the Giveaway badge on the screen and presses it. If it cannot find it, taps (" + open.x + ", " + open.y + ").");
+        l.add("2. Enter the giveaway: finds Enter Giveaway on the card and presses it; if there is no button, taps its label. If neither is found, taps (" + enter.x + ", " + enter.y + ").");
+        l.add("3. Close the card: finds Close on the card and presses it. If it cannot, taps (" + close.x + ", " + close.y + "), but never when that spot is a Buy or Bid button.");
+        l.add("4. Leave a stream: presses Android's Back button. No position.");
+        l.add("5. Open a seller's live show: taps the Live label, or the show's card, found on the seller's profile. Position read from the screen.");
+        l.add("6. Open a host's show on Followed Hosts: taps the host's Live label or picture, found on the page. Position read from the screen.");
+        l.add("7. Next stream while reading Followed Hosts: scrolls the feed; if that fails, swipes up the right side from ("
+            + Math.round(w * 0.85f) + ", " + Math.round(h * 0.70f) + ") to (" + Math.round(w * 0.85f) + ", " + Math.round(h * 0.20f) + "), or up the middle from ("
+            + Math.round(w * 0.5f) + ", " + Math.round(h * 0.5f) + ") to (" + Math.round(w * 0.5f) + ", " + Math.round(h * 0.10f) + ").");
+        l.add("8. Move the Followed Hosts page: scrolls the list; if that fails, swipes from (" + Math.round(w * 0.5f) + ", " + Math.round(h * 0.72f)
+            + ") to (" + Math.round(w * 0.5f) + ", " + Math.round(h * 0.38f) + ") to go down, the other way to go up.");
+        l.add("\nOnly 1 to 3 use recorded positions, and only when reading the screen fails. Swipes are worked out from the screen size, so they need no recording.");
+        return String.join("\n", l);
     }
 
-    private final Intent whatnotLaunchIntent() {
-        Object element$iv;
-        Intent it = getPackageManager().getLaunchIntentForPackage(WHATNOT_PACKAGE);
-        if (it != null) {
-            return it;
-        }
-        Intent launcher = new Intent("android.intent.action.MAIN").addCategory("android.intent.category.LAUNCHER");
-        Intrinsics.checkNotNullExpressionValue(launcher, "addCategory(...)");
-        Iterable queryIntentActivities = getPackageManager().queryIntentActivities(launcher, 0);
-        Intrinsics.checkNotNullExpressionValue(queryIntentActivities, "queryIntentActivities(...)");
-        Iterable $this$map$iv = queryIntentActivities;
-        Collection destination$iv$iv = new ArrayList(CollectionsKt.collectionSizeOrDefault($this$map$iv, 10));
-        for (Object item$iv$iv : $this$map$iv) {
-            destination$iv$iv.add(((ResolveInfo) item$iv$iv).activityInfo.packageName);
-        }
-        Iterable $this$firstOrNull$iv = (List) destination$iv$iv;
-        Iterator it2 = $this$firstOrNull$iv.iterator();
-        while (true) {
-            if (it2.hasNext()) {
-                element$iv = it2.next();
-                String it3 = (String) element$iv;
-                Intrinsics.checkNotNull(it3);
-                boolean z = true;
-                if (!StringsKt.contains((CharSequence) it3, (CharSequence) "whatnot", true) || Intrinsics.areEqual(it3, getPackageName())) {
-                    z = false;
-                }
-                if (z) {
-                    break;
-                }
-            } else {
-                element$iv = null;
-                break;
+    /** The bot's last taps by position, from the log: what it pressed, where, and what was there. */
+    private String recentTaps() {
+        String[] lines = BotLog.INSTANCE.tail(this).split("\n");
+        List<String> taps = new ArrayList<>();
+        for (String line : lines) {
+            if (line.contains("] ") && (line.contains("Tap '") || line.contains("falling back to the") || line.contains("Recording tap positions:"))) {
+                taps.add(line.length() > 160 ? line.substring(0, 159) + "…" : line);
             }
         }
-        String found = (String) element$iv;
-        if (found == null) {
-            return null;
+        if (taps.isEmpty()) return "None yet. When the bot has to tap a position, each tap shows here: what it pressed, where, and what was under it.";
+        return String.join("\n", taps.subList(Math.max(0, taps.size() - 10), taps.size()));
+    }
+
+    private int promptFor(Calibration.Target t) {
+        switch (t) {
+            case OPEN: return R.string.calibrate_target_open;
+            case ENTER: return R.string.calibrate_target_enter;
+            default: return R.string.calibrate_target_dismiss;
         }
-        BotLog.append$default(BotLog.INSTANCE, this, "Found Whatnot under package '" + found + "'", null, 4, null);
-        return getPackageManager().getLaunchIntentForPackage(found);
+    }
+
+    private void openWhatnot() {
+        Intent intent = getPackageManager().getLaunchIntentForPackage(WHATNOT_PACKAGE);
+        if (intent == null) {
+            Intent launcher = new Intent("android.intent.action.MAIN").addCategory("android.intent.category.LAUNCHER");
+            for (ResolveInfo info : getPackageManager().queryIntentActivities(launcher, 0)) {
+                String pkg = info.activityInfo.packageName;
+                if (pkg != null && pkg.toLowerCase().contains("whatnot") && !pkg.equals(getPackageName())) {
+                    intent = getPackageManager().getLaunchIntentForPackage(pkg);
+                    break;
+                }
+            }
+        }
+        if (intent == null) {
+            Toast.makeText(this, R.string.calibrate_open_manually, Toast.LENGTH_LONG).show();
+            return;
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
     }
 }

@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-45";
+    public static final String BUILD_MARKER = "app-46";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -1487,11 +1487,14 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         SharedPreferences it = prefs();
         this.badgeLookIn = it.getString(KEY_BADGE_LOOK_IN, null);
         this.badgeLookOut = it.getString(KEY_BADGE_LOOK_OUT, null);
-        Log.d(TAG, "Accessibility service created (app-44)");
+        Log.d(TAG, "Accessibility service created (" + BUILD_MARKER + ")");
     }
 
     @Override // android.app.Service
     public void onDestroy() {
+        if (this.recorder != null) {
+            this.recorder.stop(false);
+        }
         stopScanning();
         logLine("Service disconnected - Android stopped the bot's accessibility service, or the app was updated");
         instance = null;
@@ -1504,7 +1507,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         BotState.INSTANCE.init(this);
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         BotLog.INSTANCE.session(this, "Bot service connected");
-        logLine("Service connected (app-44), screen " + metrics.widthPixels + "x" + metrics.heightPixels + ", bot active: " + BotState.INSTANCE.isActive());
+        logLine("Service connected (" + BUILD_MARKER + "), screen " + metrics.widthPixels + "x" + metrics.heightPixels + ", bot active: " + BotState.INSTANCE.isActive());
         if (BotState.INSTANCE.isActive()) {
             startScanning();
         }
@@ -1519,58 +1522,25 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         Code decompiled incorrectly, please refer to instructions dump.
     */
     public void onAccessibilityEvent(AccessibilityEvent var1) {
-       if (Calibration.INSTANCE.getCapturing() && var1 != null) {
-          int var3 = var1.getEventType();
-          int var2 = 1;
-          if (var3 == 1) {
-             String var15;
-             label63: {
-                CharSequence var4 = var1.getPackageName();
-                if (var4 != null) {
-                   String var5 = var4.toString();
-                   var15 = var5;
-                   if (var5 != null) {
-                      break label63;
-                   }
-                }
+        // Tap positions are recorded by the TapRecorder's own tap catcher, not from click events.
+    }
 
-                var15 = "";
-             }
+    private TapRecorder recorder;
 
-             if (!this.isWhatnotPackage(var15)) {
-                this.logLine("Calibration ignored a click in '" + var15 + "'");
-             } else {
-                AccessibilityNodeInfo var7 = var1.getSource();
-                if (var7 == null) {
-                   this.logLine("Calibration saw a click with no source node");
-                } else {
-                   Rect var18 = new Rect();
-                   var7.getBoundsInScreen(var18);
-                   if (var18.isEmpty()) {
-                      this.logLine("Calibration saw a click with empty bounds");
-                   } else {
-                      Calibration.Target var6 = Calibration.INSTANCE.record(var18.centerX(), var18.centerY());
-                      if (var6 != null) {
-                         String var10 = null;
-                         CharSequence var8 = var7.getText();
-                         if (var8 != null) {
-                            String t = StringsKt.trim(var8.toString()).toString();
-                            if (t.length() > 0) var10 = t;
-                         }
-                         if (var10 == null) {
-                            CharSequence var11 = var7.getContentDescription();
-                            var10 = var11 != null ? StringsKt.trim(var11.toString()).toString() : "unnamed";
-                         }
+    /** Starts recording the tap positions, guided by a panel over Whatnot. */
+    public final void startRecorder() {
+        if (this.recorder == null) {
+            this.recorder = new TapRecorder(this);
+        }
+        this.recorder.start();
+        pushHud();
+    }
 
-                         var15 = var6.name();
-                         this.logLine("Calibrated " + var15 + " to (" + var18.centerX() + ", " + var18.centerY() + ") on '" + var10 + "' " + var18);
-                         this.announceCalibration(var6);
-                      }
-                   }
-                }
-             }
-          }
-       }
+    public final void stopRecorder() {
+        if (this.recorder != null) {
+            this.recorder.stop(true);
+        }
+        pushHud();
     }
 
     private final void announceCalibration(Calibration.Target captured) {
@@ -3085,7 +3055,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         }
     }
 
-    private final boolean isCardOpen(AccessibilityNodeInfo var1) {
+    final boolean isCardOpen(AccessibilityNodeInfo var1) {
        List var2 = new ArrayList();
        this.findNodes(var1, var2, new GiveawayAccessibilityService$isCardOpen$1(this));
        return var2.isEmpty() ^ true;
@@ -3819,7 +3789,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         return bounds.centerX() > getResources().getDisplayMetrics().widthPixels / 2;
     }
 
-    private final boolean isWhatnotPackage(String pkg) {
+    final boolean isWhatnotPackage(String pkg) {
         return !Intrinsics.areEqual(pkg, getPackageName()) && (Intrinsics.areEqual(pkg, WHATNOT_PACKAGE) || StringsKt.contains((CharSequence) pkg, (CharSequence) "whatnot", true));
     }
 
@@ -3840,7 +3810,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         } else if (shown != null) {
             lines = CollectionsKt.emptyList();
         } else if (Calibration.INSTANCE.getCapturing()) {
-            lines = CollectionsKt.listOf(new BotState.HudLine[]{row("CALIBRATING", BotState.Tone.ACTIVE, true), row$default(this, "Tap the targets in Whatnot", BotState.Tone.PLAIN, false, 4, null)});
+            lines = CollectionsKt.listOf(new BotState.HudLine[]{row("RECORDING TAP POSITIONS", BotState.Tone.ACTIVE, true), row$default(this, "Bot paused: follow the panel", BotState.Tone.PLAIN, false, 4, null)});
         } else if (this.whatnotAway) {
             lines = CollectionsKt.listOf(new BotState.HudLine[]{row("WHATNOT NOT OPEN", BotState.Tone.WARN, true), row$default(this, "Waiting, nothing tapped", BotState.Tone.MUTED, false, 4, null)});
         } else {
@@ -4076,7 +4046,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         return 1000L;
     }
 
-    private final String nodeLabelAt(AccessibilityNodeInfo root, final int x, final int y) {
+    final String nodeLabelAt(AccessibilityNodeInfo root, final int x, final int y) {
         String obj;
         String obj2;
         String best = null;

@@ -28,26 +28,26 @@
   <string name="appbar_scrolling_view_behavior">com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior</string>
   <string name="board_legend">SURE: the bot saw it go up - it rolls when the time shown runs out, or a few seconds after. TIMED: rolls within the minute between the two times shown. WINDOW: can roll any time between the two times shown, \"now\" meaning any second. EMPTY: counts down to the next look.</string>
   <string name="build_line">Build %1$s</string>
-  <string name="calibrate_cancel">Cancel calibration</string>
+  <string name="calibrate_cancel">Stop recording</string>
   <string name="calibrate_captured_next">Got %1$s. Now tap: %2$s</string>
-  <string name="calibrate_complete">All three targets are measured on this device. Recalibrate any time the layout changes.</string>
+  <string name="calibrate_complete">All three positions are recorded on this phone. Record again if Whatnot changes its layout.</string>
   <string name="calibrate_done">Calibration complete. The bot will use these positions.</string>
   <string name="calibrate_how_title">How it works</string>
-  <string name="calibrate_intro">The bot needs to know where three things sit on your screen. Open a stream with a giveaway up, tap Start calibration, then in Whatnot tap each one in order. The bot records where you tapped.</string>
-  <string name="calibrate_needs_service">Enable the Accessibility Service first</string>
+  <string name="calibrate_intro">The bot finds Whatnot\'s buttons by reading the screen. Only when it cannot, it taps the three positions below. On a new phone these may be wrong: press Start recording. A panel over Whatnot then tells you exactly what to tap at each step, catches your tap, says what is under it, and for the badge and the close arrow presses it to check it works.</string>
+  <string name="calibrate_needs_service">Turn on the bot\'s Accessibility Service first (setup at the top of the main screen)</string>
   <string name="calibrate_now_tap">Now tap: %1$s</string>
-  <string name="calibrate_open_manually">Calibration is on. Switch to Whatnot yourself and tap the Giveaway badge.</string>
+  <string name="calibrate_open_manually">Could not open Whatnot. Open it yourself: the panel over it shows what to tap.</string>
   <string name="calibrate_open_whatnot">Open Whatnot</string>
-  <string name="calibrate_reset">Reset to defaults</string>
-  <string name="calibrate_reset_done">Reset to the built-in positions</string>
+  <string name="calibrate_reset">Forget recorded positions</string>
+  <string name="calibrate_reset_done">Recorded positions forgotten: using the built-in ones, scaled to this screen</string>
   <string name="calibrate_source_default">· default</string>
   <string name="calibrate_source_measured">· measured</string>
-  <string name="calibrate_start">Start calibration</string>
+  <string name="calibrate_start">Start recording</string>
   <string name="calibrate_target_dismiss">the collapse arrow on the card</string>
   <string name="calibrate_target_enter">the Enter Giveaway button</string>
   <string name="calibrate_target_line">%1$s — (%2$d, %3$d) %4$s</string>
   <string name="calibrate_target_open">the Giveaway badge</string>
-  <string name="calibrate_targets_title">Current positions</string>
+  <string name="calibrate_targets_title">Positions the bot taps as a fallback</string>
   <string name="calibrate_title">Tap positions</string>
   <string name="close">Close</string>
   <string name="disclaimer">Use responsibly. May violate Whatnot ToS.</string>
@@ -335,4 +335,7 @@
         <item name="colorPrimary">@color/whatnot_primary</item>
         <item name="colorSurface">@color/surface_dark</item>
     </style>
+  <string name="calibrate_recording">Recording: follow the panel over Whatnot. Step %1$d of 3: tap %2$s.</string>
+  <string name="calibrate_presses_title">Every press and swipe the bot makes</string>
+  <string name="calibrate_recent_title">Last taps by position (from the log)</string>
 </resources>

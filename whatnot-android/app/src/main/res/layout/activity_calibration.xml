@@ -42,6 +42,38 @@
                     android:textSize="14sp"
                     android:id="@+id/targetDismiss"
                     style="@style/CardBody"/>
+                <TextView
+                    android:textSize="13sp"
+                    android:id="@+id/screenLine"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/text_muted"
+                    style="@style/CardBody"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView style="@style/Card">
+            <LinearLayout style="@style/CardInner">
+                <TextView
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/calibrate_presses_title"
+                    style="@style/CardTitle"/>
+                <TextView
+                    android:textSize="14sp"
+                    android:id="@+id/pressList"
+                    android:lineSpacingExtra="3dp"
+                    style="@style/CardBody"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView style="@style/Card">
+            <LinearLayout style="@style/CardInner">
+                <TextView
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/calibrate_recent_title"
+                    style="@style/CardTitle"/>
+                <TextView
+                    android:textSize="13sp"
+                    android:id="@+id/recentTaps"
+                    android:fontFamily="monospace"
+                    style="@style/CardBody"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.button.MaterialButton

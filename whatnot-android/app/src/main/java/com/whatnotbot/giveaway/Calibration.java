@@ -28,7 +28,23 @@ public final class Calibration {
     private static Target nextTarget;
     private static SharedPreferences prefs;
     public static final Calibration INSTANCE = new Calibration();
+    /** Built-in positions, measured on a phone 720 pixels wide; scaled to this phone's width. */
     private static final Map<Target, Point> DEFAULTS = MapsKt.mapOf(TuplesKt.to(Target.OPEN, new Point(642, 279)), TuplesKt.to(Target.ENTER, new Point(394, 336)), TuplesKt.to(Target.DISMISS, new Point(644, 251)));
+    private static final int DEFAULTS_WIDTH = 720;
+
+    /** This phone's screen, in pixels. */
+    private static int screenW = DEFAULTS_WIDTH;
+    private static int screenH = 1600;
+
+    /** Where a position the bot uses comes from. */
+    public enum Source {
+        /** Recorded on this phone. */
+        MEASURED,
+        /** Recorded on a phone with a different screen: not used. */
+        OTHER_SCREEN,
+        /** Nothing recorded: the built-in position, scaled to this screen. */
+        DEFAULT
+    }
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static final Set<Function0<Unit>> listeners = new LinkedHashSet();
 
@@ -61,23 +77,84 @@ public final class Calibration {
             return;
         }
         prefs = context.getApplicationContext().getSharedPreferences(MainActivity.PREFS_NAME, 0);
+        android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        if (dm != null && dm.widthPixels > 0) {
+            screenW = dm.widthPixels;
+            screenH = dm.heightPixels;
+        }
+    }
+
+    public final int getScreenW() {
+        return screenW;
+    }
+
+    public final int getScreenH() {
+        return screenH;
+    }
+
+    /** The built-in position for [target], scaled from a 720-pixel-wide screen to this one. */
+    public final Point defaultPoint(Target target) {
+        Point p = DEFAULTS.get(target);
+        return new Point(p.x * screenW / DEFAULTS_WIDTH, p.y * screenW / DEFAULTS_WIDTH);
+    }
+
+    /** The screen width a position was recorded on, or -1 if none recorded or recorded before sizes were kept. */
+    public final int recordedWidth(Target target) {
+        return prefs == null ? -1 : prefs.getInt(KEY_PREFIX + target.name() + "_w", -1);
+    }
+
+    public final int recordedHeight(Target target) {
+        return prefs == null ? -1 : prefs.getInt(KEY_PREFIX + target.name() + "_h", -1);
+    }
+
+    public final Source source(Target target) {
+        if (prefs == null || prefs.getInt(KEY_PREFIX + target.name() + "_x", -1) < 0) {
+            return Source.DEFAULT;
+        }
+        int w = recordedWidth(target);
+        // Recorded before screen sizes were kept (app-45 or earlier): it may be another phone's,
+        // copied over with the app's data, so it is not trusted.
+        if (w < 0) {
+            return Source.OTHER_SCREEN;
+        }
+        return w == screenW && recordedHeight(target) == screenH ? Source.MEASURED : Source.OTHER_SCREEN;
+    }
+
+    /** Saves [target]'s position as recorded on this phone. */
+    public final void save(Target target, int x, int y) {
+        if (prefs == null) {
+            return;
+        }
+        prefs.edit()
+            .putInt(KEY_PREFIX + target.name() + "_x", x)
+            .putInt(KEY_PREFIX + target.name() + "_y", y)
+            .putInt(KEY_PREFIX + target.name() + "_w", screenW)
+            .putInt(KEY_PREFIX + target.name() + "_h", screenH)
+            .apply();
+        notifyListeners();
+    }
+
+    /** Recording on or off, and the step it is on: set by the recorder, which pauses the bot. */
+    public final void setRecording(boolean on, Target step) {
+        capturing = on;
+        nextTarget = on ? step : null;
+        notifyListeners();
     }
 
     public final Point point(Target target) {
         Intrinsics.checkNotNullParameter(target, "target");
         SharedPreferences saved = prefs;
-        if (saved == null) {
-            return (Point) MapsKt.getValue(DEFAULTS, target);
+        if (saved == null || source(target) != Source.MEASURED) {
+            return defaultPoint(target);
         }
         int x = saved.getInt(KEY_PREFIX + target.name() + "_x", -1);
         int y = saved.getInt(KEY_PREFIX + target.name() + "_y", -1);
-        return (x < 0 || y < 0) ? (Point) MapsKt.getValue(DEFAULTS, target) : new Point(x, y);
+        return (x < 0 || y < 0) ? defaultPoint(target) : new Point(x, y);
     }
 
     public final boolean isCaptured(Target target) {
         Intrinsics.checkNotNullParameter(target, "target");
-        SharedPreferences sharedPreferences = prefs;
-        return (sharedPreferences != null ? sharedPreferences.getInt(new StringBuilder().append(KEY_PREFIX).append(target.name()).append("_x").toString(), -1) : -1) >= 0;
+        return source(target) == Source.MEASURED;
     }
 
     public final boolean isCalibrated() {
@@ -134,6 +211,8 @@ public final class Calibration {
         for (Target target : Target.values()) {
             editor.remove(KEY_PREFIX + target.name() + "_x");
             editor.remove(KEY_PREFIX + target.name() + "_y");
+            editor.remove(KEY_PREFIX + target.name() + "_w");
+            editor.remove(KEY_PREFIX + target.name() + "_h");
         }
         editor.apply();
         capturing = false;
