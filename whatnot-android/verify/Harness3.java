@@ -32,7 +32,7 @@ public class Harness3 {
     }
 
     static String field(String s, String k) {
-        Matcher m = Pattern.compile(k + "='(.*?)'(?= \\w+=| Rect| clickable|$| picked| scrolls| id=| extras=)").matcher(s);
+        Matcher m = Pattern.compile(k + "='(.*?)'(?= \\w+=| Rect| clickable| ?$| picked| scrolls| id=| extras=)").matcher(s);
         return m.find() && !m.group(1).isEmpty() ? m.group(1) : null;
     }
 

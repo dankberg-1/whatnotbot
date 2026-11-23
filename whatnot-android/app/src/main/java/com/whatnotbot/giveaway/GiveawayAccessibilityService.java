@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-46";
+    public static final String BUILD_MARKER = "app-47";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -1507,7 +1507,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         BotState.INSTANCE.init(this);
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         BotLog.INSTANCE.session(this, "Bot service connected");
-        logLine("Service connected (" + BUILD_MARKER + "), screen " + metrics.widthPixels + "x" + metrics.heightPixels + ", bot active: " + BotState.INSTANCE.isActive());
+        logLine("Service connected (" + BUILD_MARKER + "), screen " + metrics.widthPixels + "x" + metrics.heightPixels + ", host name read above " + topPx(171) + " px, card title " + topPx(150) + "-" + topPx(310) + " px, bot active: " + BotState.INSTANCE.isActive());
         if (BotState.INSTANCE.isActive()) {
             startScanning();
         }
@@ -2183,7 +2183,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
                 Rect firstLiveTile$bounds;
                 Intrinsics.checkNotNullParameter(it, "it");
                 firstLiveTile$bounds = GiveawayAccessibilityService.firstLiveTile$bounds(it);
-                return Integer.valueOf(firstLiveTile$bounds.top / 40);
+                return Integer.valueOf(firstLiveTile$bounds.top / GiveawayAccessibilityService.this.sizePx(40));
             }
         }, new Function1<AccessibilityNodeInfo, Comparable<?>>() { // from class: com.whatnotbot.giveaway.GiveawayAccessibilityService$firstLiveTile$order$2
             @Override // kotlin.jvm.functions.Function1
@@ -3186,7 +3186,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
                 }
                 Rect bounds = new Rect();
                 node.getBoundsInScreen(bounds);
-                if (bounds.top >= 150 && bounds.bottom <= 310) {
+                if (bounds.top >= GiveawayAccessibilityService.this.topPx(150) && bounds.bottom <= GiveawayAccessibilityService.this.topPx(310)) {
                     z = true;
                 }
                 return Boolean.valueOf(z);
@@ -3593,7 +3593,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
                         node.getBoundsInScreen(bounds);
                         if (node.isVisibleToUser()) {
                             int i2 = bounds.bottom;
-                            if (1 <= i2 && i2 < 171) {
+                            if (1 <= i2 && i2 < GiveawayAccessibilityService.this.topPx(171)) {
                                 z = true;
                             }
                         }
@@ -3637,7 +3637,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
                 }
                 Rect it = new Rect();
                 node.getBoundsInScreen(it);
-                return Boolean.valueOf(it.top < 600);
+                return Boolean.valueOf(it.top < GiveawayAccessibilityService.this.topPx(600));
             }
         });
         return !found.isEmpty();
@@ -3788,6 +3788,33 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         node.getBoundsInScreen(bounds);
         return bounds.centerX() > getResources().getDisplayMetrics().widthPixels / 2;
     }
+
+    /**
+     * A size measured on the 720-pixel-wide phone the bot was built on, on this screen: Whatnot
+     * lays out in dp, so its sizes grow with the screen's width.
+     */
+    final int sizePx(int onOldPhone) {
+        return Math.max(1, Math.round(onOldPhone * getResources().getDisplayMetrics().widthPixels / 720f));
+    }
+
+    /**
+     * A distance from the top of the screen measured on that phone, on this screen: scaled like
+     * [sizePx], plus however much taller this phone's status bar is. A 1080-wide phone with a
+     * tall status bar put the host's name 50 pixels lower than scaling alone said, so the bot
+     * could not read whose stream it was on.
+     */
+    final int topPx(int onOldPhone) {
+        float scale = getResources().getDisplayMetrics().widthPixels / 720f;
+        int extra = 0;
+        int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        if (id > 0) {
+            extra = Math.max(0, getResources().getDimensionPixelSize(id) - Math.round(OLD_STATUS_BAR_PX * scale));
+        }
+        return Math.round(onOldPhone * scale) + extra;
+    }
+
+    /** The status bar of the phone the pixel sizes above were measured on. */
+    private static final int OLD_STATUS_BAR_PX = 48;
 
     final boolean isWhatnotPackage(String pkg) {
         return !Intrinsics.areEqual(pkg, getPackageName()) && (Intrinsics.areEqual(pkg, WHATNOT_PACKAGE) || StringsKt.contains((CharSequence) pkg, (CharSequence) "whatnot", true));
