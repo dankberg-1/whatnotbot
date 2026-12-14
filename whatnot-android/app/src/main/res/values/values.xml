@@ -165,7 +165,7 @@
   <string name="setup_turn_on">Turn on</string>
   <string name="source">Streams</string>
   <string name="source_followed">Followed hosts</string>
-  <string name="source_followed_line">Opens Followed Hosts on Whatnot, taps the first live show and swipes through the live streams, and rotates between the first 8 hosts it finds (16 with "Let the bot add and drop hosts" on, skipping hosts it has set aside). Every 15 minutes, if any of them went offline, it reads the page again and swaps in hosts that are live. Your list below is kept for when you switch back.</string>
+  <string name="source_followed_line">Opens Followed Hosts on Whatnot, taps the first live show and swipes through the live streams, and rotates between the first 8 hosts it finds (about 10 in Fast &amp; Furious or 16 in Original with "Let the bot add and drop hosts" on, skipping hosts it has set aside). Every 15 minutes, if any went offline, it reads the page again and swaps in live ones. Your list below is kept for when you switch back.</string>
   <string name="source_list">My list</string>
   <string name="source_list_line">Rotates between the streams in your list below.</string>
   <string name="start_bot">Start Bot</string>

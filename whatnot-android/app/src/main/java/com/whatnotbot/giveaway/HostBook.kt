@@ -26,8 +26,8 @@ import java.util.Locale
  * the list - or, on Followed Hosts, reads the first [ACTIVE_MAX] live there, skipping hosts set
  * aside. OFFLINE, LOCKED and NO GIVEAWAYS hosts are set aside for a while, then tried
  * again from scratch; their place goes to the next best host in the list. A SLOW host is
- * swapped for an untried or better host waiting outside the [ACTIVE_MAX]. The 16 comes from
- * the simulator: 16 hosts gave about 3 more rolls an hour than 8 on the user's host mix.
+ * swapped for an untried or better host waiting outside the target. The target is [targetActive]:
+ * [ACTIVE_MAX_FAST] in Fast & Furious, [ACTIVE_MAX] in Original.
  * A host the bot is in a giveaway on is never swapped out.
  */
 object HostBook {
@@ -72,7 +72,20 @@ object HostBook {
     /** This run's counts per host, for the report. */
     class RunCounts(var attended: Int = 0, var missed: Int = 0, var giveaways: Int = 0, var looks: Int = 0, var offline: Int = 0)
 
+    /** The most hosts the bot will ever rotate between, and the size of the list it manages. */
     const val ACTIVE_MAX = 16
+
+    /**
+     * How many it actually rotates between while managing, by mode. Fast & Furious does best
+     * with about 10 - past that it spends more time travelling and entering than waiting for
+     * rolls it can catch, so more hosts means fewer rolls. Original camps on each roll, so the
+     * count barely matters and a bigger pool rides out hosts going offline.
+     */
+    const val ACTIVE_MAX_FAST = 10
+
+    /** The active-host target for the mode the bot is in. */
+    fun targetActive(): Int =
+        if (BotState.INSTANCE.getMode() == Rotation.Mode.FAST_FURIOUS) ACTIVE_MAX_FAST else ACTIVE_MAX
     const val OFFLINE_STREAK = 2
     const val LOCKED_AFTER = 3
     const val NO_GIVEAWAY_LOOKS = 6
@@ -260,7 +273,8 @@ object HostBook {
             }
         }
         // Hosts that would be left waiting: someone to take an offline host's place.
-        var spare = links.count { !benched(it, now) } - ACTIVE_MAX
+        val target = targetActive()
+        var spare = links.count { !benched(it, now) } - target
         for (link in links) {
             if (benched(link, now) || link in busy) continue
             val v = verdict(link)
@@ -289,14 +303,21 @@ object HostBook {
             .toMutableList()
         // Starred hosts always rotate.
         for (link in waiting.filter { it in starred }) {
-            if (active.size >= ACTIVE_MAX) {
+            if (active.size >= target) {
                 val out = active.filter { it !in busy && it !in starred }.maxByOrNull { verdict(it).grade.rank } ?: break
                 active.remove(out)
             }
             active.add(link)
             waiting.remove(link)
         }
-        while (active.size < ACTIVE_MAX && waiting.isNotEmpty()) active.add(waiting.removeAt(0))
+        while (active.size < target && waiting.isNotEmpty()) active.add(waiting.removeAt(0))
+        // Over the target (e.g. the mode changed to a smaller one): drop the weakest, keeping
+        // hosts the bot is on and starred ones.
+        while (active.size > target) {
+            val out = active.filter { it !in busy && it !in starred }.maxByOrNull { verdict(it).grade.rank }
+                ?: active.firstOrNull { it !in busy } ?: break
+            active.remove(out)
+        }
         // One swap a look-over: the slowest host out for a better one waiting.
         val slowest = active.filter { it !in busy && it !in starred }
             .filter { verdict(it).grade == Grade.SLOW }
@@ -367,7 +388,7 @@ object HostBook {
             lines += "This run: ${day.format(Date(runStartedAt))} to ${time.format(Date(now))} (${minutes(now - runStartedAt)})"
         }
         lines += "Hosts from: " + if (followedMode) "Whatnot's Followed Hosts (the first ${Streams.followedCount} live)" else "your list"
-        lines += "Managing hosts for you: " + if (auto) "ON - rotating up to $ACTIVE_MAX at a time" else "OFF - nothing was changed, these are suggestions"
+        lines += "Managing hosts for you: " + if (auto) "ON - rotating up to ${targetActive()} at a time" else "OFF - nothing was changed, these are suggestions"
         lines += ""
 
         val graded = everyListed.map { it to verdict(it.link) }
@@ -393,8 +414,8 @@ object HostBook {
         if (toAdd.isNotEmpty()) {
             recs += "  ADD     ${toAdd.joinToString()} - live on your Followed Hosts, not in your list yet"
         }
-        if (!followedMode && everyListed.size < ACTIVE_MAX) {
-            recs += "  ADD     ${ACTIVE_MAX - everyListed.size} more hosts - the list has ${everyListed.size}, the bot does best with about $ACTIVE_MAX. Pick hosts who put the next giveaway up within seconds of a roll"
+        if (!followedMode && everyListed.size < targetActive()) {
+            recs += "  ADD     ${targetActive() - everyListed.size} more hosts - the list has ${everyListed.size}, the bot does best with about ${targetActive()} in ${if (BotState.INSTANCE.getMode() == Rotation.Mode.FAST_FURIOUS) "Fast & Furious" else "Original"} mode. Pick hosts who put the next giveaway up within seconds of a roll"
         }
         if (recs.isEmpty()) recs += "  None. Every host is doing its part."
         lines += recs

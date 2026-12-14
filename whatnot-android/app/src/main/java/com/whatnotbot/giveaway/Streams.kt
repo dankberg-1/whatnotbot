@@ -82,10 +82,11 @@ object Streams {
 
     /**
      * How many live followed hosts to read off Followed Hosts: [FOLLOWED_COUNT], or with the
-     * bot managing hosts [HostBook.ACTIVE_MAX] - the simulator found 16 did better than 8.
+     * bot managing hosts [HostBook.targetActive] - fewer in Fast & Furious, where more hosts
+     * means fewer rolls.
      */
     val followedCount: Int
-        get() = if (HostBook.auto) HostBook.ACTIVE_MAX else FOLLOWED_COUNT
+        get() = if (HostBook.auto) HostBook.targetActive() else FOLLOWED_COUNT
 
     /** The followed hosts last found live, as streams. */
     val followedEntries: List<Entry>

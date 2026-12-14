@@ -485,7 +485,7 @@ public final class MainActivity extends AppCompatActivity {
             Intrinsics.throwUninitializedPropertyAccessException("hostAutoLine");
             textView = null;
         }
-        textView.setText(HostBook.INSTANCE.getAuto() ? getString(R.string.hosts_auto_on, new Object[]{16}) : getString(R.string.hosts_auto_off));
+        textView.setText(HostBook.INSTANCE.getAuto() ? getString(R.string.hosts_auto_on, new Object[]{Integer.valueOf(HostBook.INSTANCE.targetActive())}) : getString(R.string.hosts_auto_off));
     }
 
     private final void showHosts() {
@@ -868,6 +868,7 @@ public final class MainActivity extends AppCompatActivity {
         }
         BotState.INSTANCE.setMode(mode);
         this$0.refreshModeLine();
+        this$0.refreshHostAutoLine();
         this$0.refreshStatus();
     }
 

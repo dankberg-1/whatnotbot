@@ -18,6 +18,7 @@ class HostBookTest {
         HostBook.auto = false
         Streams.fromFollowed = false
         Streams.followed = emptyList()
+        BotState.INSTANCE.mode = Rotation.Mode.ORIGINAL
     }
 
     @After
@@ -119,5 +120,36 @@ class HostBookTest {
     fun followedCountIsEightWhenNotManaging() {
         HostBook.auto = false
         assertEquals(8, Streams.followedCount)
+    }
+
+    @Test
+    fun fastFuriousTargetsTen() {
+        BotState.INSTANCE.mode = Rotation.Mode.FAST_FURIOUS
+        assertEquals(HostBook.ACTIVE_MAX_FAST, HostBook.targetActive())
+        HostBook.auto = true
+        assertEquals(10, Streams.followedCount)
+        val pool = entries(20)
+        HostBook.review(pool, emptySet(), { it })
+        assertEquals(10, HostBook.active().size)
+    }
+
+    @Test
+    fun originalKeepsSixteen() {
+        BotState.INSTANCE.mode = Rotation.Mode.ORIGINAL
+        assertEquals(HostBook.ACTIVE_MAX, HostBook.targetActive())
+        val pool = entries(20)
+        HostBook.review(pool, emptySet(), { it })
+        assertEquals(16, HostBook.active().size)
+    }
+
+    @Test
+    fun switchingToFastShrinksActiveList() {
+        val pool = entries(20)
+        BotState.INSTANCE.mode = Rotation.Mode.ORIGINAL
+        HostBook.review(pool, emptySet(), { it })
+        assertEquals(16, HostBook.active().size)
+        BotState.INSTANCE.mode = Rotation.Mode.FAST_FURIOUS
+        HostBook.review(pool, emptySet(), { it })
+        assertEquals(10, HostBook.active().size)
     }
 }

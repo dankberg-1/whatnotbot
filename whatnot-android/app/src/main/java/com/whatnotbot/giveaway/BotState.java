@@ -612,8 +612,13 @@ public final class BotState {
         notifyListeners();
     }
 
+    private static Rotation.Mode modeMemory = Rotation.Mode.ORIGINAL;
+
     public final Rotation.Mode getMode() {
         SharedPreferences sharedPreferences = prefs;
+        if (sharedPreferences == null) {
+            return modeMemory;
+        }
         if (sharedPreferences != null) {
             Rotation.Mode mode = null;
             String name = sharedPreferences.getString(KEY_MODE, null);
@@ -644,6 +649,7 @@ public final class BotState {
         SharedPreferences.Editor edit;
         SharedPreferences.Editor putString;
         Intrinsics.checkNotNullParameter(value, "value");
+        modeMemory = value;
         SharedPreferences sharedPreferences = prefs;
         if (sharedPreferences != null && (edit = sharedPreferences.edit()) != null && (putString = edit.putString(KEY_MODE, value.name())) != null) {
             putString.apply();
