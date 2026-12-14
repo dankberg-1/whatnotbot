@@ -3420,6 +3420,11 @@ public final class Rotation {
         Code decompiled incorrectly, please refer to instructions dump.
     */
     public final Rotation.Slot greyCheck(Rotation.Slot var1, long var2) {
+       // Original mode waits out the stream's roll before looking at the next: never leave a
+       // roll that could come any second to peek elsewhere. Fast & Furious keeps peeking.
+       if (this.mode == Rotation.Mode.ORIGINAL && var1 != null && var1.activeLeaveBy(var2) != null) {
+          return null;
+       }
        if (var1 == null || this.checkDone(var1, var2) && this.repostRemaining(var1, var2) <= 0L) {
           boolean var4;
           if (var1 != null && var1.activeLeaveBy(var2) != null && var2 - this.presentSince < GREY_HOME_MS) {

@@ -71,7 +71,7 @@ public class Harness {
             public void startEntry() { entryPending[0] = true; }
         };
         Rotation rot = new Rotation(env);
-        rot.setMode(Rotation.Mode.FAST_FURIOUS);
+        rot.setMode(System.getProperty("mode","FAST_FURIOUS").equals("ORIGINAL") ? Rotation.Mode.ORIGINAL : Rotation.Mode.FAST_FURIOUS);
         Function1<String, String> seller = l -> null;
         now = T0;
         out.append(rot.start(entries, seller)).append('\n');
