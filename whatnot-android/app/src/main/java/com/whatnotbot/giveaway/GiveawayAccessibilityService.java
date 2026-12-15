@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-49";
+    public static final String BUILD_MARKER = "app-50";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -1598,7 +1598,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         if (!HostBook.INSTANCE.getAuto()) {
             return;
         }
-        logLine("Hosts: managed by the bot - up to 16 rotating, weak ones dropped and replaced" + (Streams.INSTANCE.getFromFollowed() ? " from the live hosts on Followed Hosts" : ""));
+        logLine("Hosts: managed by the bot - up to " + HostBook.INSTANCE.targetActive() + " rotating, weak ones dropped and replaced" + (Streams.INSTANCE.getFromFollowed() ? " from the live hosts on Followed Hosts" : ""));
     }
 
     private final void reviewHosts() {
