@@ -5125,7 +5125,15 @@ public final class Rotation {
             boolean ahead = from != null && from.longValue() > now;
             String clockText = boardClock(slot, now);
             if (Intrinsics.areEqual(clockText, "NOW")) {
-                return new BotState.HudBar(name, clockText, 1.0f, BotState.Tone.ALERT, bold, null, 0.0f, "ROLLING", false, true, here, 352, null);
+                // Red ROLLING only when the draw really is due this second: an exact time is
+                // known, or the bot is on this stream watching for it. For a giveaway the bot
+                // joined already up, "NOW" is just the latest it could have rolled - it almost
+                // certainly drew minutes ago, while the bot was away, so show that instead of
+                // a red alert that it could still catch.
+                if (here || slot.exact()) {
+                    return new BotState.HudBar(name, clockText, 1.0f, BotState.Tone.ALERT, bold, null, 0.0f, "ROLLING", false, true, here, 352, null);
+                }
+                return boardRow$says$default(name, bold, here, "MISSED", "rolled, bot was away", null, 32, null);
             }
             if (slot.exact()) {
                 Intrinsics.checkNotNull(from);
