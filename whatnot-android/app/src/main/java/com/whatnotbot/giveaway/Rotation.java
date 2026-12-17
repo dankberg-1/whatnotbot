@@ -139,8 +139,8 @@ public final class Rotation {
     private static long REPOST_WAIT_MS = 30000;
     private static long FF_REPOST_WAIT_MS = 30000;
     private static long REPOST_WAIT_MAX_MS = 90000;
-    private static double STAY_LOSS_MAX = 0.5d;
-    private static double CHECK_RISK_MAX = 0.3d;
+    private static double STAY_LOSS_MAX = 0.8d;
+    private static double CHECK_RISK_MAX = 0.8d;
     private static long BADGE_RENDER_GRACE_MS = ENTRY_SEQUENCE_MS;
     private static long NARROW_WINDOW_MS = 60000;
     private static long ARRIVED_NO_BADGE_MS = 6000;
