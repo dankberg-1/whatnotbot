@@ -3310,6 +3310,10 @@ public final class Rotation {
         if (from == null || from.longValue() <= now) {
             return "could roll any moment, by " + INSTANCE.clock(by.longValue() - now) + " at the latest";
         }
+        if (by.longValue() - from.longValue() <= NARROW_WINDOW_MS) {
+            long mid = (from.longValue() + by.longValue()) / 2;
+            return "rolls in about " + INSTANCE.clock(mid - now) + " (window " + INSTANCE.clock(by.longValue() - from.longValue()) + ")";
+        }
         return "rolls between " + INSTANCE.clock(from.longValue() - now) + " and " + INSTANCE.clock(by.longValue() - now) + " from now";
     }
 
@@ -5138,6 +5142,16 @@ public final class Rotation {
             if (slot.exact()) {
                 Intrinsics.checkNotNull(from);
                 return new BotState.HudBar(name, clockText, share(from.longValue() - now, 300000L), BotState.Tone.GOOD, bold, null, 0.0f, "EXACT", false, true, here, 352, null);
+            }
+            // Narrow bounded window: the bot bracketed the post between its last empty check and
+            // this sighting to within NARROW_WINDOW_MS, so it knows the roll to within a minute even
+            // though it never saw the exact post. Show it as a near-exact countdown (green TIMED),
+            // not a vague amber range. Upcoming: "~m:ss" to the middle of the window. Open: "≤m:ss".
+            if (from != null && by.longValue() - from.longValue() <= NARROW_WINDOW_MS) {
+                long mid = (from.longValue() + by.longValue()) / 2;
+                String tight = ahead ? "~" + INSTANCE.clock(mid - now) : "≤" + INSTANCE.clock(by.longValue() - now);
+                long fillTo = ahead ? mid : by.longValue();
+                return new BotState.HudBar(name, tight, share(Math.max(0L, fillTo - now), 300000L), BotState.Tone.GOOD, bold, null, 0.0f, "TIMED", false, true, here, 352, null);
             }
             float share = share(Math.max(0L, by.longValue() - now), 300000L);
             BotState.Tone tone = BotState.Tone.WARN;
