@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-53";
+    public static final String BUILD_MARKER = "app-54";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -2871,6 +2871,12 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
             }
             AccessibilityNodeInfo it2 = getRootInActiveWindow();
             if (it2 != null && isCardOpen(it2)) {
+                int w = getResources().getDisplayMetrics().widthPixels;
+                int h = getResources().getDisplayMetrics().heightPixels;
+                if (point.x < 0 || point.y < 0 || point.x >= w || point.y >= h) {
+                    logLine("No Close node and the saved dismiss spot (" + point.x + "," + point.y + ") is off this " + w + "x" + h + " screen - leaving the card open, it closes when the bot moves on");
+                    return;
+                }
                 logLine("No Close node, falling back to the collapse coordinate");
                 tapAt(Calibration.Target.DISMISS, "dismiss card");
             }
@@ -2951,15 +2957,43 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private final boolean clickClose(AccessibilityNodeInfo var1) {
        List var2 = new ArrayList();
        this.findNodes(var1, var2, new GiveawayAccessibilityService$clickClose$1(this));
-       var1 = (AccessibilityNodeInfo) CollectionsKt.firstOrNull(var2);
-       if (var1 == null) {
-          return false;
-       } else if (!var1.performAction(16)) {
-          return false;
-       } else {
+       AccessibilityNodeInfo hit = (AccessibilityNodeInfo) CollectionsKt.firstOrNull(var2);
+       if (hit != null) {
+          if (!hit.performAction(16)) {
+             return false;
+          }
           this.logLine("Closed the card via its Close control");
           return true;
        }
+       // No node labelled "Close". Some giveaway cards (e.g. the Whatnot Gift Card layout) render
+       // the close control as an unlabelled Button in the same spot. Fall back to geometry: a
+       // small clickable node in the card's top-right corner, where the X sits on every layout
+       // seen. The width guard rejects the full-width promo banner; the top band (below ~0.085 and
+       // above ~0.22 of the screen) rejects the stream's own "Leave" button higher up.
+       final int w = getResources().getDisplayMetrics().widthPixels;
+       final int h = getResources().getDisplayMetrics().heightPixels;
+       List corner = new ArrayList();
+       this.findNodes(var1, corner, new Function1<AccessibilityNodeInfo, Boolean>() {
+          @Override
+          public final Boolean invoke(AccessibilityNodeInfo node) {
+             if (!node.isVisibleToUser() || !node.isClickable()) {
+                return false;
+             }
+             Rect b = new Rect();
+             node.getBoundsInScreen(b);
+             boolean ok = ((float) b.centerX()) > ((float) w) * 0.82f
+                && ((float) b.top) > ((float) h) * 0.085f
+                && ((float) b.top) < ((float) h) * 0.22f
+                && ((float) (b.right - b.left)) < ((float) w) * 0.25f;
+             return Boolean.valueOf(ok);
+          }
+       });
+       AccessibilityNodeInfo cornerHit = (AccessibilityNodeInfo) CollectionsKt.firstOrNull(corner);
+       if (cornerHit == null || !cornerHit.performAction(16)) {
+          return false;
+       }
+       this.logLine("Closed the card via its corner X (no 'Close' label on this card)");
+       return true;
     }
 
     private final boolean clickContinueInApp(AccessibilityNodeInfo root) {
