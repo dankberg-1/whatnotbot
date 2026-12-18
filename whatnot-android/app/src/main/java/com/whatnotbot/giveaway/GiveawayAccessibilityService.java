@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-54";
+    public static final String BUILD_MARKER = "app-55";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -3262,7 +3262,68 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
                 } while (iterator$iv.hasNext());
             }
         }
+        if (it$iv$iv == null) {
+            // Nothing in the usual title band. Some layouts (e.g. the Whatnot Gift Card card) sit a
+            // promo banner on top and push the title far down. Fall back to anchoring on the card's
+            // "Giveaway" badge, which is always directly below the title.
+            return cardTitleAboveGiveaway(root);
+        }
         return (String) it$iv$iv;
+    }
+
+    /** The title read as the longest text just above the card's "Giveaway" badge, wherever it sits. */
+    private final String cardTitleAboveGiveaway(AccessibilityNodeInfo root) {
+        List anchors = new ArrayList();
+        findNodes(root, anchors, new Function1<AccessibilityNodeInfo, Boolean>() {
+            @Override
+            public final Boolean invoke(AccessibilityNodeInfo node) {
+                CharSequence d = node.getContentDescription();
+                return Boolean.valueOf(node.isVisibleToUser() && d != null && StringsKt.equals(d.toString(), "Giveaway", true));
+            }
+        });
+        AccessibilityNodeInfo anchor = (AccessibilityNodeInfo) CollectionsKt.firstOrNull(anchors);
+        if (anchor == null) {
+            return null;
+        }
+        Rect ab = new Rect();
+        anchor.getBoundsInScreen(ab);
+        final int rowTop = ab.top;
+        final int gap = sizePx(130);
+        List cands = new ArrayList();
+        findNodes(root, cands, new Function1<AccessibilityNodeInfo, Boolean>() {
+            @Override
+            public final Boolean invoke(AccessibilityNodeInfo node) {
+                CharSequence t;
+                String s;
+                if (!node.isVisibleToUser() || (t = node.getText()) == null) {
+                    return false;
+                }
+                s = StringsKt.trim((CharSequence) t.toString()).toString();
+                if (s.length() < 8) {
+                    return false;
+                }
+                for (String ex : GiveawayAccessibilityService.TITLE_EXCLUSIONS) {
+                    if (StringsKt.equals(s, ex, true)) {
+                        return false;
+                    }
+                }
+                Rect b = new Rect();
+                node.getBoundsInScreen(b);
+                return Boolean.valueOf(b.bottom <= rowTop && b.bottom >= rowTop - gap);
+            }
+        });
+        String best = null;
+        for (Object o : cands) {
+            CharSequence t = ((AccessibilityNodeInfo) o).getText();
+            if (t == null) {
+                continue;
+            }
+            String s = StringsKt.trim((CharSequence) t.toString()).toString();
+            if (best == null || s.length() > best.length()) {
+                best = s;
+            }
+        }
+        return best;
     }
 
     private final String cardTexts(AccessibilityNodeInfo var1) {
