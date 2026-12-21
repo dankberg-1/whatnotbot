@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-55";
+    public static final String BUILD_MARKER = "app-56";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -1585,7 +1585,8 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         this.followedLookedAt = 0L;
         this.reportLoggedAt = 0L;
         if (Streams.INSTANCE.getFromFollowed()) {
-            started = "Started: reading Followed Hosts for the first " + Streams.INSTANCE.getFollowedCount() + " hosts live";
+            this.rotation.setMode(BotState.INSTANCE.getMode());
+            started = "Started in " + BotState.INSTANCE.getMode().getLabel() + " mode: reading Followed Hosts for the first " + Streams.INSTANCE.getFollowedCount() + " hosts live";
         } else if (Streams.INSTANCE.getRotating()) {
             this.rotation.setMode(BotState.INSTANCE.getMode());
             started = this.rotation.start(Streams.INSTANCE.getEntries(), new GiveawayAccessibilityService$startScanning$started$1(Streams.INSTANCE));
@@ -2165,6 +2166,10 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         if (!Streams.INSTANCE.getRotating()) {
             return 1000L;
         }
+        // Start in the mode the user chose. Without this the rotation kept its built-in default
+        // (Original), logged "Started rotating ... in Original mode", and one tick later switched to
+        // the saved mode with "Switched to ... mode by you" - a switch the user never made.
+        this.rotation.setMode(BotState.INSTANCE.getMode());
         logLine(this.rotation.start(Streams.INSTANCE.getEntries(), new GiveawayAccessibilityService$finishLook$1(Streams.INSTANCE)));
         return 1000L;
     }

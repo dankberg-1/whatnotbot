@@ -48,16 +48,16 @@ class HostBookTest {
     }
 
     @Test
-    fun managesSixteenDropsAndRefills() {
+    fun managesTargetDropsAndRefills() {
         val pool = entries(20)
         HostBook.review(pool, emptySet(), { it })
-        assertEquals(16, HostBook.active().size)
+        assertEquals(HostBook.ACTIVE_TARGET, HostBook.active().size)
         val first = pool[0].link
         HostBook.offline(first); HostBook.offline(first)
         HostBook.review(pool, emptySet(), { it })
         assertTrue(HostBook.benched(first))
         assertFalse(first in HostBook.active())
-        assertEquals(16, HostBook.active().size)
+        assertEquals(HostBook.ACTIVE_TARGET, HostBook.active().size)
         // A host the bot is in a giveaway on is never dropped.
         val second = pool[1].link
         HostBook.offline(second); HostBook.offline(second)
@@ -82,13 +82,14 @@ class HostBookTest {
 
     @Test
     fun slowSwappedForWaiting() {
-        val pool = entries(17)
+        // One more host than the target, so exactly one is waiting to swap in.
+        val pool = entries(HostBook.ACTIVE_TARGET + 1)
         HostBook.review(pool, emptySet(), { it })
         val slow = pool[3].link
         repeat(3) { StreamStats.recordNoRepost(slow) }
         HostBook.review(pool, emptySet(), { it })
         assertFalse(slow in HostBook.active())
-        assertTrue(pool[16].link in HostBook.active())
+        assertTrue(pool[HostBook.ACTIVE_TARGET].link in HostBook.active())
         val text = HostBook.report(pool, pool, { it }, listOf("newhost"))
         assertTrue(text.contains("REPLACE"))
         assertTrue(text.contains("ADD     newhost"))
@@ -99,7 +100,7 @@ class HostBookTest {
         HostBook.auto = true
         Streams.fromFollowed = true
         Streams.followed = (1..10).map { "f$it" }
-        assertEquals(16, Streams.followedCount)
+        assertEquals(HostBook.ACTIVE_TARGET, Streams.followedCount)
         assertEquals(10, Streams.entries.size)
         // f3 is live but never has a giveaway: set aside, and dropped from the live list so
         // the next reading of Followed Hosts brings in another host.
@@ -125,7 +126,7 @@ class HostBookTest {
     @Test
     fun fastFuriousTargetsTen() {
         BotState.INSTANCE.mode = Rotation.Mode.FAST_FURIOUS
-        assertEquals(HostBook.ACTIVE_MAX_FAST, HostBook.targetActive())
+        assertEquals(HostBook.ACTIVE_TARGET, HostBook.targetActive())
         HostBook.auto = true
         assertEquals(10, Streams.followedCount)
         val pool = entries(20)
@@ -134,20 +135,22 @@ class HostBookTest {
     }
 
     @Test
-    fun originalKeepsSixteen() {
+    fun originalTargetsTen() {
         BotState.INSTANCE.mode = Rotation.Mode.ORIGINAL
-        assertEquals(HostBook.ACTIVE_MAX, HostBook.targetActive())
+        assertEquals(HostBook.ACTIVE_TARGET, HostBook.targetActive())
+        HostBook.auto = true
+        assertEquals(10, Streams.followedCount)
         val pool = entries(20)
         HostBook.review(pool, emptySet(), { it })
-        assertEquals(16, HostBook.active().size)
+        assertEquals(10, HostBook.active().size)
     }
 
     @Test
-    fun switchingToFastShrinksActiveList() {
+    fun switchingModesKeepsTen() {
         val pool = entries(20)
         BotState.INSTANCE.mode = Rotation.Mode.ORIGINAL
         HostBook.review(pool, emptySet(), { it })
-        assertEquals(16, HostBook.active().size)
+        assertEquals(10, HostBook.active().size)
         BotState.INSTANCE.mode = Rotation.Mode.FAST_FURIOUS
         HostBook.review(pool, emptySet(), { it })
         assertEquals(10, HostBook.active().size)

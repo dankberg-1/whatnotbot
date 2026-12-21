@@ -27,7 +27,7 @@ import java.util.Locale
  * aside. OFFLINE, LOCKED and NO GIVEAWAYS hosts are set aside for a while, then tried
  * again from scratch; their place goes to the next best host in the list. A SLOW host is
  * swapped for an untried or better host waiting outside the target. The target is [targetActive]:
- * [ACTIVE_MAX_FAST] in Fast & Furious, [ACTIVE_MAX] in Original.
+ * [ACTIVE_TARGET] in either mode, from a list of at most [ACTIVE_MAX].
  * A host the bot is in a giveaway on is never swapped out.
  */
 object HostBook {
@@ -76,16 +76,16 @@ object HostBook {
     const val ACTIVE_MAX = 16
 
     /**
-     * How many it actually rotates between while managing, by mode. Fast & Furious does best
-     * with about 10 - past that it spends more time travelling and entering than waiting for
-     * rolls it can catch, so more hosts means fewer rolls. Original camps on each roll, so the
-     * count barely matters and a bigger pool rides out hosts going offline.
+     * How many it actually rotates between while managing, in either mode. Both modes do best
+     * with about 10: past that the bot spends more time travelling and entering than waiting
+     * for rolls it can catch, so more hosts means fewer rolls. Simulated on the user's host
+     * mix, Original went 30.5/29.6/28.6 rolls an hour at 8/10/16 hosts, and on fast-reposting
+     * hosts 42.5/43.9/39.6; Fast & Furious fell harder (26.1/26.4/21.0 and 41.2/41.6/32.7).
      */
-    const val ACTIVE_MAX_FAST = 10
+    const val ACTIVE_TARGET = 10
 
-    /** The active-host target for the mode the bot is in. */
-    fun targetActive(): Int =
-        if (BotState.INSTANCE.getMode() == Rotation.Mode.FAST_FURIOUS) ACTIVE_MAX_FAST else ACTIVE_MAX
+    /** The active-host target the bot rotates while managing. */
+    fun targetActive(): Int = ACTIVE_TARGET
     const val OFFLINE_STREAK = 2
     const val LOCKED_AFTER = 3
     const val NO_GIVEAWAY_LOOKS = 6
