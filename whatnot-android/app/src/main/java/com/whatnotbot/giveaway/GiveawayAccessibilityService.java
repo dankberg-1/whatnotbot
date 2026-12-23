@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-60";
+    public static final String BUILD_MARKER = "app-61";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -1942,6 +1942,20 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
                     } else if (this.lookStale > 0) {
                         logLine("Followed Hosts: still " + host + " after the swipe");
                     }
+                    if (host != null && this.lookStale == 0 && !this.lookAside.contains(host) && Streams.INSTANCE.getRotating()
+                            && hasGiveawayBadge(root2) && !this.rotation.isIn(Streams.INSTANCE.profileLink(host))) {
+                        // Looking for more hosts can wait: a giveaway the bot is not in is up right here.
+                        List<String> keep = hostsWithNew(Streams.INSTANCE.getFollowed(), this.lookFound, host, Streams.INSTANCE.getFollowedCount());
+                        if (keep != null) {
+                            logLine("Followed Hosts: " + host + " has a giveaway up that the bot is not in - stopping the reading here to enter it");
+                            this.lookFound.clear();
+                            this.lookFound.addAll(keep);
+                            this.lookPageWhole = false;
+                            long wait = finishLook(null);
+                            this.followedLookedAt = now - (900000 - LOOK_RESUME_MS);
+                            return wait;
+                        }
+                    }
                     if (this.lookFound.size() >= Streams.INSTANCE.getFollowedCount() || this.lookStale >= 4) {
                         return finishLook(null);
                     }
@@ -1957,6 +1971,26 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
             default:
                 return 1000L;
         }
+    }
+
+    /** How long after stopping a reading of Followed Hosts for a giveaway the next one may begin. */
+    private static final long LOOK_RESUME_MS = 300000;
+
+    /**
+     * The hosts to go on with when a reading stops at [here]: all the ones already rotating, then
+     * [here], then others found, up to [max]. Null when there is no room for [here].
+     */
+    static List<String> hostsWithNew(List<String> before, java.util.Collection<String> found, String here, int max) {
+        java.util.LinkedHashMap<String, String> keep = new java.util.LinkedHashMap<>();
+        for (String h : before) keep.putIfAbsent(h.toLowerCase(java.util.Locale.ROOT), h);
+        String key = here.toLowerCase(java.util.Locale.ROOT);
+        if (!keep.containsKey(key) && keep.size() >= max) return null;
+        keep.putIfAbsent(key, here);
+        for (String h : found) {
+            if (keep.size() >= max) break;
+            keep.putIfAbsent(h.toLowerCase(java.util.Locale.ROOT), h);
+        }
+        return new ArrayList<>(keep.values());
     }
 
     private final FollowedStart.Seen lookSeen() {

@@ -1329,6 +1329,14 @@ public final class Rotation {
         return count$iv;
     }
 
+    /** Whether the bot is in a giveaway on the stream at [link]. */
+    public final boolean isIn(String link) {
+        for (Slot s : this.slots) {
+            if (StringsKt.equals(s.getLink(), link, true)) return s.getEntered();
+        }
+        return false;
+    }
+
     public final boolean matches(List<Streams.Entry> entries) {
         Intrinsics.checkNotNullParameter(entries, "entries");
         Iterable $this$map$iv = this.slots;
