@@ -14,7 +14,9 @@ class LiveMarksTest {
     @Test
     fun bookmarkCountOfAnUpcomingShowIsNotLive() {
         val upcoming = arrayOf(seller, label("Saturday", 74, 1572, 206, 1611), label("3:27 a.m.", 74, 1616, 207, 1655),
-            label("Bookmark", 424, 1572, 487, 1635), label("14", 440, 1640, 472, 1673))
+            label("Bookmark", 424, 1572, 487, 1635), label("14", 440, 1640, 472, 1673),
+            // The second show's seller name is what the first one's bookmark count was matched to.
+            label("debutsports_", 635, 1473, 851, 1512), label("Bookmark", 943, 1572, 1006, 1635), label("14", 959, 1640, 991, 1673))
         assertEquals(emptyList<String>(), marks(*upcoming))
     }
 
