@@ -141,11 +141,17 @@ public final class Rotation {
     private static long REPOST_WAIT_MAX_MS = 90000;
     private static double STAY_LOSS_MAX = 0.8d;
     private static double CHECK_RISK_MAX = 0.8d;
-    private static long BADGE_RENDER_GRACE_MS = ENTRY_SEQUENCE_MS;
+    private static long BADGE_RENDER_GRACE_MS = 3500;
     private static long NARROW_WINDOW_MS = 60000;
-    private static long ARRIVED_NO_BADGE_MS = 6000;
+    private static long ARRIVED_NO_BADGE_MS = 4500;
     private static long RECHECK_AFTER_AWAY_MS = 20000;
-    private static long CHECK_MS = ENTRY_SEQUENCE_MS;
+    private static long CHECK_MS = 3500;
+    /** Extra time before an exact roll, to check on arrival that the bot is still entered. */
+    private static long VERIFY_LEAD_MS = 2000;
+    /** Too close to an exact roll to open the card: it takes 1-3s. */
+    private static long VERIFY_CUTOFF_MS = 3500;
+    /** Soonest a stream counts as loaded once the header names the host it was opened for. */
+    private static long NAMED_LOAD_MS = 1200;
     private static long GREY_STALE_MS = 90000;
     private static long GREY_HOME_MS = 20000;
     public static final long LATE_SHOW_RECHECK_MS = 180000;
@@ -1061,7 +1067,8 @@ public final class Rotation {
             }
             Rotation rotation = this.this$0;
             long it = windowFrom.longValue();
-            return Long.valueOf((it - Rotation.INSTANCE.getPRESENT_BEFORE_ROLL_MS()) - rotation.getLoadAllowanceMs());
+            long lead = exact() && this != rotation.current ? VERIFY_LEAD_MS : 0L;
+            return Long.valueOf((it - Rotation.INSTANCE.getPRESENT_BEFORE_ROLL_MS()) - rotation.getLoadAllowanceMs() - lead);
         }
 
         public final boolean inUntimed(long now) {
@@ -1136,6 +1143,11 @@ public final class Rotation {
 
     public final boolean getEntering() {
         return this.entering;
+    }
+
+    /** Whether to look often: opening a stream, or just arrived on one. */
+    public final boolean wantsFastTicks(long now) {
+        return this.navigatingTo != null || this.current != null && now - this.presentSince < 6000;
     }
 
     public final long getPresentSince() {
@@ -2517,7 +2529,7 @@ public final class Rotation {
                    Long var76 = var1.windowFrom();
                    if (var76 != null) {
                       boolean var37;
-                      if (var3 >= var76.longValue() - 5000L - PRESENT_BEFORE_ROLL_MS) {
+                      if (var3 >= var76.longValue() - VERIFY_CUTOFF_MS) {
                          var37 = true;
                       } else {
                          var37 = false;
@@ -3005,7 +3017,23 @@ public final class Rotation {
              this.stats.cardChecked();
           }
 
-          if (var12.getAwayCheck() && var1.getFirstCard() == CardState.LIVE) {
+          long savedFrom = var12.getSavedPostedAt() > 0L ? 300000L + var12.getSavedPostedAt()
+             : var12.getSavedPostedAfter() > 0L ? 300000L + var12.getSavedPostedAfter() : 0L;
+          boolean beforeItsRoll = var12.getAwayCheck() && var1.getFirstCard() == CardState.LIVE && var2 < savedFrom - 2000L;
+          boolean otherNumber = var10 != null && var13 != null && !Intrinsics.areEqual(var10, var13);
+          if (beforeItsRoll && !otherNumber) {
+             // It cannot have rolled yet, so this is the giveaway the bot entered: only the entry is gone.
+             this.restoreSuspect(var12);
+             this.log("Stream " + var12.getTag() + ": the entry was lost while the bot was away - same giveaway, "
+                + (var1.getInGiveaway() ? "entered again" : "not in it yet") + ", timer kept; " + this.describeWindow(var12, var2));
+          } else if (beforeItsRoll) {
+             long before = var12.getSavedPostedAt() > 0L ? var12.getSavedPostedAt() : var12.getSavedPostedAfter();
+             this.newGiveawaySinceLastVisit(var12, 0L);
+             var12.setPostedAfter(before);
+             var12.setTitle(var10);
+             this.log("Stream " + var12.getTag() + ": giveaway #" + var13 + " ended early, #" + var10 + " is up now - "
+                + this.describeWindow(var12, var2));
+          } else if (var12.getAwayCheck() && var1.getFirstCard() == CardState.LIVE) {
              missedRoll$default(this, var12, var2, null, 4, null);
              long var22;
              if (var12.getSavedPostedAt() > 0L) {
@@ -4045,8 +4073,15 @@ public final class Rotation {
 
     private final boolean streamLoaded(Slot target, Screen screen, long now) {
         long elapsed = now - this.navStartedAt;
-        if (elapsed < 3000 || !screen.chatBox()) {
+        if (elapsed < NAMED_LOAD_MS || !screen.chatBox()) {
             return false;
+        }
+        if (elapsed < 3000) {
+            String shown = shownSeller(screen);
+            String wanted = knownName(target);
+            if (shown == null || wanted == null || !StringsKt.equals(shown, wanted, true)) {
+                return false;
+            }
         }
         if (this.exactNames && otherSeller(target, screen)) {
             return false;
@@ -4292,7 +4327,13 @@ public final class Rotation {
           var31 = false;
        }
 
-       if (var1.getEntered() && !var1.exact() && !var31 && var3 - var1.getLastObservedAt() > RECHECK_AFTER_AWAY_MS) {
+       if (var1.getEntered() && (var1.exact() || var31)) {
+          // The roll time is known, but not that the bot is still in: Whatnot can drop an entry
+          // while the stream is left, and a host can end a giveaway early.
+          if (var3 - var1.getLastObservedAt() > RECHECK_AFTER_AWAY_MS) {
+             var1.setVerifyEntry(true);
+          }
+       } else if (var1.getEntered() && var3 - var1.getLastObservedAt() > RECHECK_AFTER_AWAY_MS) {
           Long var27 = var1.latestRollAt();
           if (var27 != null && var3 > var27 + 30000L) {
              missedRoll$default(this, var1, var3, null, 4, null);
