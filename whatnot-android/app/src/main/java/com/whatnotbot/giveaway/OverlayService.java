@@ -260,6 +260,27 @@ public final class OverlayService extends Service {
         stopSelf();
     }
 
+    /** How long the floating board lets touches through around one of the bot's own gestures. */
+    private static final long BOT_TOUCH_MS = 700;
+    private static volatile long botTouchUntil;
+
+    /**
+     * Called just before the bot taps or swipes: the floating board lets touches through until it
+     * is over, so the bot cannot press it, pausing itself. [gestureMs] is how long the gesture takes.
+     */
+    static void letBotTouchThrough(long gestureMs) {
+        botTouchUntil = android.os.SystemClock.uptimeMillis() + BOT_TOUCH_MS + gestureMs;
+        final OverlayService service = instance;
+        if (service != null) {
+            service.setPassThrough(true);
+            service.handler.postDelayed(service::render, BOT_TOUCH_MS + gestureMs + 20);
+        }
+    }
+
+    private static boolean botTouching() {
+        return android.os.SystemClock.uptimeMillis() < botTouchUntil;
+    }
+
     private final void toggleBot(String from) {
         boolean active = !BotState.INSTANCE.isActive();
         BotLog.INSTANCE.append(this, (active ? "Resumed by you (" : "Paused by you (") + from + ")", BotLog.Kind.USER);
@@ -341,6 +362,12 @@ public final class OverlayService extends Service {
     public static final boolean createOverlay$lambda$1(OverlayService this$0, WindowManager.LayoutParams params, View view, MotionEvent event) {
         Intrinsics.checkNotNullParameter(this$0, "this$0");
         Intrinsics.checkNotNullParameter(params, "$params");
+        if (botTouching()) {
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                BotLog.INSTANCE.append(this$0, "The bot's own tap landed on the floating board - ignored, still running", BotLog.Kind.INFO);
+            }
+            return true;
+        }
         switch (event.getAction()) {
             case 0:
                 this$0.initialX = params.x;
@@ -434,7 +461,7 @@ public final class OverlayService extends Service {
             }
             textView2.setText(string);
         }
-        setPassThrough(active && phase == BotState.Phase.ENTERING);
+        setPassThrough(botTouching() || active && phase == BotState.Phase.ENTERING);
     }
 
     private final void setPassThrough(boolean passThrough) {

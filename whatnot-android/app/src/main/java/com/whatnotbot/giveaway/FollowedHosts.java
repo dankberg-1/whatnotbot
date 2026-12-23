@@ -155,7 +155,7 @@ public final class FollowedHosts {
           int var4 = ((Number)var7).intValue();
           String var8 = StringsKt.trim(((FollowedHosts.Label)var1.get(var4)).getText()).toString();
           boolean var9;
-          if (INSTANCE.isLive(var8) || COUNT.matches(var8) && INSTANCE.hostOf((FollowedHosts.Label)var1.get(var4), var1, var2, var3, true) != null) {
+          if (INSTANCE.isLive(var8) || COUNT.matches(var8) && !bookmarkCount(var1.get(var4), var1) && INSTANCE.hostOf((FollowedHosts.Label)var1.get(var4), var1, var2, var3, true) != null) {
              var9 = true;
           } else {
              var9 = false;
@@ -167,6 +167,23 @@ public final class FollowedHosts {
        }
 
        return (List<Integer>)var5;
+    }
+
+    /**
+     * Whether a number is the bookmark count of a show that has not started: it sits right under
+     * the Bookmark button. Read as a viewer count, it made an offline host look live.
+     */
+    static boolean bookmarkCount(Label count, List<Label> labels) {
+        int middle = (count.getLeft() + count.getRight()) / 2;
+        for (Label l : labels) {
+            if (!l.getText().trim().equalsIgnoreCase("Bookmark")) continue;
+            int size = Math.max(l.getBottom() - l.getTop(), l.getRight() - l.getLeft());
+            if (middle >= l.getLeft() - size / 2 && middle <= l.getRight() + size / 2
+                && count.getTop() >= l.getTop() && count.getTop() <= l.getBottom() + size) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public final boolean isLive(String text) {

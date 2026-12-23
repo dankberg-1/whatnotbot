@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-58";
+    public static final String BUILD_MARKER = "app-59";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -898,12 +898,12 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         $this$scrollPage_u24lambda_u245.moveTo(x, from);
         $this$scrollPage_u24lambda_u245.lineTo(x, to);
         GestureDescription gesture = new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription($this$scrollPage_u24lambda_u245, 0L, 700L)).build();
-        if (!dispatchGesture(gesture, new AccessibilityService.GestureResultCallback() { // from class: com.whatnotbot.giveaway.GiveawayAccessibilityService$scrollPage$callback$1
+        if (!botGesture(gesture, new AccessibilityService.GestureResultCallback() { // from class: com.whatnotbot.giveaway.GiveawayAccessibilityService$scrollPage$callback$1
             @Override // android.accessibilityservice.AccessibilityService.GestureResultCallback
             public void onCancelled(GestureDescription gestureDescription) {
                 GiveawayAccessibilityService.this.logLine("The swipe to move the page was cancelled by the system");
             }
-        }, null)) {
+        })) {
             logLine("The swipe to move the page was refused by dispatchGesture");
         }
     }
@@ -2468,7 +2468,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         $this$swipeToNextStream_u24lambda_u2456.moveTo(x, metrics.heightPixels * from);
         $this$swipeToNextStream_u24lambda_u2456.lineTo(x, metrics.heightPixels * to);
         GestureDescription gesture = new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription($this$swipeToNextStream_u24lambda_u2456, 0L, 300L)).build();
-        if (dispatchGesture(gesture, null, null)) {
+        if (botGesture(gesture, null)) {
             return;
         }
         logLine("A scroll was refused by dispatchGesture");
@@ -3068,6 +3068,20 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         }
     }
 
+    /** Time for the floating board to start letting touches through before a gesture lands. */
+    private static final long BOARD_CLEAR_MS = 120;
+
+    /** Dispatches a tap or swipe of the bot's, with the floating board out of its way. */
+    private boolean botGesture(final GestureDescription gesture, final AccessibilityService.GestureResultCallback callback) {
+        OverlayService.letBotTouchThrough(BOARD_CLEAR_MS + gesture.getStroke(0).getDuration());
+        this.handler.postDelayed(() -> {
+            if (!dispatchGesture(gesture, callback, null)) {
+                logLine("A tap or swipe was refused by dispatchGesture");
+            }
+        }, BOARD_CLEAR_MS);
+        return true;
+    }
+
     private final void tapAt(Calibration.Target target, String label) {
         Point point = Calibration.INSTANCE.point(target);
         tapAt(point.x, point.y, label);
@@ -3084,12 +3098,12 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         Path $this$tapAt_u24lambda_u2480 = new Path();
         $this$tapAt_u24lambda_u2480.moveTo(x, y);
         GestureDescription gesture = new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription($this$tapAt_u24lambda_u2480, 0L, TAP_DURATION_MS)).build();
-        if (!dispatchGesture(gesture, new AccessibilityService.GestureResultCallback() { // from class: com.whatnotbot.giveaway.GiveawayAccessibilityService$tapAt$callback$1
+        if (!botGesture(gesture, new AccessibilityService.GestureResultCallback() { // from class: com.whatnotbot.giveaway.GiveawayAccessibilityService$tapAt$callback$1
             @Override // android.accessibilityservice.AccessibilityService.GestureResultCallback
             public void onCancelled(GestureDescription gestureDescription) {
                 GiveawayAccessibilityService.this.logLine("Tap '" + label + "' was cancelled by the system");
             }
-        }, null)) {
+        })) {
             logLine("Tap '" + label + "' was refused by dispatchGesture");
         }
     }
