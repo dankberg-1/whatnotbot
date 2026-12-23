@@ -146,6 +146,12 @@ public final class Rotation {
     private static long ARRIVED_NO_BADGE_MS = 4500;
     private static long RECHECK_AFTER_AWAY_MS = 20000;
     private static long CHECK_MS = 3500;
+    /** Most of an entered roll's chance the bot gives up to wait for a repost where it is. */
+    private static double REPOST_LOSS_MAX = 0.5d;
+    /** Longest wait for a repost while a roll the bot is in elsewhere could go. */
+    private static double REPOST_CONTESTED_MS = 20000.0d;
+    /** Original: most of the entered rolls' chances it risks for a look at a stream between rolls. */
+    private static double BETWEEN_RISK_MAX = 0.4d;
     /** Extra time before an exact roll, to check on arrival that the bot is still entered. */
     private static long VERIFY_LEAD_MS = 2000;
     /** Too close to an exact roll to open the card: it takes 1-3s. */
@@ -1392,6 +1398,10 @@ public final class Rotation {
        Intrinsics.checkNotNullParameter(var1, "screen");
        this.recordTime(var2);
        if (!this.entering) {
+          // A roll missed on a stream the bot has not been back to is still a miss, and that stream needs a look.
+          for (Rotation.Slot away : this.slots) {
+             if (away != this.current && away != this.navigatingTo) this.expireIfPast(away, var2);
+          }
           Rotation.Slot var6 = this.navigatingTo;
           if (var6 != null) {
              this.navigate(var6, var1, var2);
@@ -1462,7 +1472,7 @@ public final class Rotation {
                    this.offStreamSince = 0L;
                    this.offStreamBackTried = false;
                    String var17 = this.shownSeller(var1);
-                   String var7s = var8.getSeller();
+                   String var7s = this.knownName(var8);
                    if (!var8.ended(var2) && var17 != null && var7s != null && !StringsKt.equals(var17, var7s, true)) {
                       if (this.foreignSince == 0L) {
                          this.foreignSince = var2;
@@ -3175,6 +3185,17 @@ public final class Rotation {
        }
     }
 
+    /** The badge here opens an item page instead of the entry card: no more tries on this giveaway. */
+    public final void markCantEnter() {
+        Slot here = this.current;
+        if (here == null) return;
+        if (here.getBlockedTries() < 2) {
+            here.setBlockedTries(2);
+            HostBook.INSTANCE.blocked(here.getLink());
+        }
+        here.setLastPresent(true);
+    }
+
     public final void entryAbandoned() {
         this.entering = false;
     }
@@ -3416,13 +3437,18 @@ public final class Rotation {
     }
 
     private final boolean finishHereFirst(Slot here, Slot target, long now) {
-        long wait = Math.max(checkRemaining(here, now), repostRemaining(here, now));
+        long repost = repostRemaining(here, now);
+        if (repost > 0) {
+            repost = Math.min(repost, Math.max(0L, this.rollSeenAt + (long) REPOST_CONTESTED_MS - now));
+        }
+        long wait = Math.max(checkRemaining(here, now), repost);
         if (wait == 0) {
             return false;
         }
         RollWindow window = rollWindow(target, now);
         double lost = window.from(getLoadAllowanceMs() + now) - window.from((now + wait) + getLoadAllowanceMs());
-        return worth(target) * lost < STAY_LOSS_MAX;
+        boolean repostOnly = checkRemaining(here, now) == 0;
+        return worth(target) * lost < (repostOnly ? REPOST_LOSS_MAX : STAY_LOSS_MAX);
     }
 
     private final Slot patrolStop(Slot here, long now) {
@@ -3469,9 +3495,12 @@ public final class Rotation {
     public final Rotation.Slot greyCheck(Rotation.Slot var1, long var2) {
        // Original mode waits out the stream's roll before looking at the next: never leave a
        // roll that could come any second to peek elsewhere. Fast & Furious keeps peeking.
-       if (this.mode == Rotation.Mode.ORIGINAL && var1 != null && var1.activeLeaveBy(var2) != null) {
+       Long hereDue = var1 != null ? var1.activeLeaveBy(var2) : null;
+       if (this.mode == Rotation.Mode.ORIGINAL && hereDue != null && (BETWEEN_RISK_MAX < 0 || var2 >= hereDue.longValue())) {
           return null;
        }
+       // Between rolls: nothing can roll here yet, so the next stream in line may get its look first.
+       double riskMax = this.mode == Rotation.Mode.ORIGINAL && hereDue != null ? BETWEEN_RISK_MAX : CHECK_RISK_MAX;
        if (var1 == null || this.checkDone(var1, var2) && this.repostRemaining(var1, var2) <= 0L) {
           boolean var4;
           if (var1 != null && var1.activeLeaveBy(var2) != null && var2 - this.presentSince < GREY_HOME_MS) {
@@ -3538,7 +3567,7 @@ public final class Rotation {
           }
 
           List var33 = (List)var32;
-          if (greyCheck$lost(this, var2, var1, var22, var33) <= CHECK_RISK_MAX) {
+          if (greyCheck$lost(this, var2, var1, var22, var33) <= riskMax) {
              return var25;
           } else {
              label93: {
@@ -5300,12 +5329,7 @@ public final class Rotation {
           return "in line for a look";
        } else {
           String var6;
-          if (var5 == var4) {
-             var6 = "look after roll here";
-          } else {
-             String var7 = var5.getLabel();
-             var6 = "look after " + var7 + "'s roll";
-          }
+          var6 = "look between rolls";
 
           return var6;
        }

@@ -8,10 +8,11 @@ import kotlin.jvm.functions.Function1;
 public class Sim58 {
     static final long T0=1_000_000L, ROLL=300_000L; static long now;
     static class H{String n;long a,b,post,roll=-1,last=-1;int id=0;}
-    static long real,claim,lost,entries,moves,logsLost,early,ghost; static boolean dump=Boolean.getBoolean("dump");
+    static long unseen,samples; static long real,claim,lost,entries,moves,logsLost,early,ghost; static boolean dump=Boolean.getBoolean("dump");
     static int cnt(H h){return (int)Math.min(250,(now-h.post)/1000);}
-    public static void main(String[] a)throws Exception{ int s0=Integer.parseInt(a[0]),s1=Integer.parseInt(a[1]); for(int s=s0;s<=s1;s++)run(s,60); double r=s1-s0+1;
-        System.out.printf("really attended %.1f | bot claims %.1f | there but NOT entered %.1f | stream changes %.0f | lost-entry logs %.1f ended-early logs %.1f%n",real/r,claim/r,ghost/r,moves/r,logsLost/r,early/r); }
+    public static void main(String[] a)throws Exception{ int s0=Integer.parseInt(a[0]),s1=Integer.parseInt(a[1]); for(String kv:System.getProperty("knobs","").split(",")){if(kv.isEmpty())continue;String[] q=kv.split("=");java.lang.reflect.Field f=Rotation.class.getDeclaredField(q[0]);f.setAccessible(true);f.setDouble(null,Double.parseDouble(q[1]));}
+        for(int s=s0;s<=s1;s++)run(s,60); double r=s1-s0+1;
+        System.out.printf("really attended %.1f | bot claims %.1f | there but NOT entered %.1f | stream changes %.0f | lost-entry logs %.1f ended-early logs %.1f | streams not in a roll went unlooked at %.0fs on average%n",real/r,claim/r,ghost/r,moves/r,logsLost/r,early/r,unseen/1000.0/samples); }
     static void run(int seed,int min)throws Exception{
         StreamStats.INSTANCE.resetMemory();HostBook.INSTANCE.resetMemory(); Random w=new Random(seed),r=new Random(seed*31L+7);
         double lapse=Double.parseDouble(System.getProperty("lapse","0.3")),earlyP=Double.parseDouble(System.getProperty("early","0.03"));
@@ -24,7 +25,7 @@ public class Sim58 {
             public void log(String m){if(dump)System.out.printf("%d:%02d %s%n",(now-T0)/60000,(now-T0)/1000%60,m);if(m.contains("entry was lost"))logsLost++;if(m.contains("ended early"))early++;}
             public boolean openLink(String l){moves++;if(on[0]!=null&&r.nextDouble()<lapse)in.remove(on[0].n+"#"+on[0].id);on[0]=hs.get(Integer.parseInt(l.substring(l.length()-1)));at[0]=now+2200+r.nextInt(1500);draw[0]=at[0]+300+r.nextInt(1300);return true;}
             public boolean openLiveShow(int x){return false;}public void pressBack(){}public void rememberSeller(String x,String y){}public void startEntry(){pend[0]=true;}};
-        Rotation rot=new Rotation(env);rot.setExactNames(true);rot.setMode(Rotation.Mode.ORIGINAL);now=T0;rot.start(es,(Function1<String,String>)(l->l.substring(l.lastIndexOf('/')+1)));
+        Rotation rot=new Rotation(env);rot.setExactNames(true);rot.setMode(Rotation.Mode.valueOf(System.getProperty("mode","ORIGINAL")));now=T0;rot.start(es,(Function1<String,String>)(l->l.substring(l.lastIndexOf('/')+1)));
         java.lang.reflect.Method f=null;try{f=Rotation.class.getMethod("wantsFastTicks",long.class);}catch(NoSuchMethodException e){}
         long next=T0,end=T0+min*60000L,freeze=0;long done=0;
         for(now=T0;now<end;now+=50){
@@ -39,7 +40,7 @@ public class Sim58 {
             rot.tick(new Screen(){public BadgeReading badge(){return b?new BadgeReading(true,cnt(c)):new BadgeReading(false,null);}public Boolean badgeSaysIn(){return null;}public boolean chatBox(){return l;}public boolean ended(){return false;}
                 public String header(){return l?c.n+" | 5.0":null;}public boolean infoPage(){return false;}public ProfileView profile(){return null;}public boolean showsName(String n){return false;}public String strayGiveawayLabels(){return null;}
                 public List<String> winnerTexts(){return l&&c.last>0&&now-c.last<6000?List.of("Giveaway Winner"):List.of();}},now);
-            boolean fast=f!=null?(Boolean)f.invoke(rot,now):rot.getNavigatingTo()!=null; next=now+(fast?350:1000);
+            if(now-T0>300000)for(Rotation.Slot sl:rot.getSlots()){if(sl.getEntered())continue;samples++;unseen+=now-Math.max(T0,sl.getLastObservedAt());} boolean fast=f!=null?(Boolean)f.invoke(rot,now):rot.getNavigatingTo()!=null; next=now+(fast?350:1000);
         }
         java.util.regex.Matcher m=java.util.regex.Pattern.compile("olls attended (\\d+)").matcher(String.valueOf(rot.getStats().report()));if(m.find())claim+=Long.parseLong(m.group(1));
     }

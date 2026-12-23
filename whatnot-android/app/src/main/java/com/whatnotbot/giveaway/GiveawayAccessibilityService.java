@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-59";
+    public static final String BUILD_MARKER = "app-60";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -2550,6 +2550,17 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
                         GiveawayAccessibilityService.awaitCard$lambda$60(GiveawayAccessibilityService.this);
                     }
                 }, 300L);
+                return;
+            }
+            if (root != null && waited >= 600 && isInfoPage(root) && !hasChatBox(root)) {
+                logLine("The badge opened the giveaway's item page, not the entry card - it can't be entered from the stream, going Back and moving on");
+                botBack();
+                this.handler.postDelayed(() -> {
+                    if (stillRunning()) {
+                        endSequence$default(this, false, 10000L, "can't be entered", true, false, false, 48, null);
+                        this.rotation.markCantEnter();
+                    }
+                }, 900L);
                 return;
             }
             if (waited >= 5000) {
