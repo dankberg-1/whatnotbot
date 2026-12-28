@@ -45,4 +45,25 @@ class ClearReportTest {
         assertFalse("this-run line must be gone", after.contains("this run:"))
         assertFalse("run header must be gone", after.contains("This run:"))
     }
+
+    @Test
+    fun clearOnFollowedHostsLeavesNoHostRows() {
+        Streams.fromFollowed = true
+        Streams.followed = listOf("fasthost", "slowhost")
+        val a = Streams.profileLink("fasthost")
+        HostBook.startRun()
+        HostBook.giveaway(a); HostBook.attended(a, true)
+        repeat(3) { StreamStats.recordRepost(a, 6_000L) }
+
+        val name = { link: String -> Streams.profileName(link) ?: link }
+        assertTrue("setup should list the host", HostBook.reportNow(name).contains("fasthost"))
+
+        // Exactly what the Clear report button does in Followed Hosts mode.
+        StreamStats.clear()
+        HostBook.clear()
+        Streams.followed = emptyList()
+
+        val after = HostBook.reportNow(name)
+        assertFalse("followed host rows must be gone", after.contains("fasthost") || after.contains("slowhost"))
+    }
 }

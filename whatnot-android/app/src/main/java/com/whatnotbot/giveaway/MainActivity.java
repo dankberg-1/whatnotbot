@@ -538,11 +538,17 @@ public final class MainActivity extends AppCompatActivity {
     public final void clearHosts() {
         StreamStats.INSTANCE.clear();
         HostBook.INSTANCE.clear();
+        // On Followed Hosts the report lists the roster the bot remembered from the page, not the
+        // learned stats - so forget it too, or the hosts linger as empty NEW rows. In list mode the
+        // roster is the user's own typed sellers, which Clear report must not delete.
+        if (Streams.INSTANCE.getFromFollowed()) {
+            Streams.INSTANCE.setFollowed(CollectionsKt.emptyList());
+        }
         GiveawayAccessibilityService companion = GiveawayAccessibilityService.INSTANCE.getInstance();
         if (companion != null) {
             companion.resetRotation();
         }
-        BotLog.INSTANCE.append(this, "Cleared the host report (app screen): every host forgotten, including repost times", BotLog.Kind.USER);
+        BotLog.INSTANCE.append(this, "Cleared the host report (app screen): every host forgotten, including repost times" + (Streams.INSTANCE.getFromFollowed() ? "; Followed Hosts roster re-read on the next run" : ""), BotLog.Kind.USER);
         refreshSetup();
         refreshStreams();
         refreshRecentLog();
