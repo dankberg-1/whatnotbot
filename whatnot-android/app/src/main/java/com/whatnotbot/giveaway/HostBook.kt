@@ -281,8 +281,11 @@ object HostBook {
             if (benched(link, now) || link in busy) continue
             val v = verdict(link)
             if (!v.grade.dropped) continue
-            // Offline costs only a look every 15 minutes: it keeps its place unless another host is waiting for it.
-            if (v.grade == Grade.OFFLINE && spare <= 0) continue
+            // A host that is only idle - OFFLINE, or live with no giveaways up - keeps its place
+            // unless another host is waiting to take it. Better to keep rotating it than to shrink
+            // the rotation below the target and sit on a handful of streams. Only LOCKED hosts,
+            // whose giveaways can never be entered, are set aside even with nothing to replace them.
+            if (v.grade != Grade.LOCKED && spare <= 0) continue
             spare--
             val r = get(link)
             val ms = when (v.grade) {

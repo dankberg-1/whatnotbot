@@ -81,6 +81,28 @@ class HostBookTest {
     }
 
     @Test
+    fun noGiveawayHostsKeepTheirPlaceWhenNothingWaits() {
+        // 11 live hosts, target 10: 6 go idle (no giveaways up), 5 have giveaways. Only the one
+        // spare place may be freed; the rest keep rotating rather than collapse to a handful.
+        val pool = entries(HostBook.ACTIVE_TARGET + 1)
+        pool.take(6).forEach { e -> repeat(HostBook.NO_GIVEAWAY_LOOKS) { HostBook.live(e.link) } }
+        pool.drop(6).forEach { e -> HostBook.live(e.link); HostBook.giveaway(e.link) }
+        HostBook.review(pool, emptySet(), { it })
+        assertEquals(1, pool.count { HostBook.benched(it.link) })
+        assertEquals(HostBook.ACTIVE_TARGET, HostBook.active().size)
+    }
+
+    @Test
+    fun noGiveawayHostsAllKeptWhenPoolAtOrBelowTarget() {
+        // Exactly target hosts, several idle: none may be set aside, since there is no replacement.
+        val pool = entries(HostBook.ACTIVE_TARGET)
+        pool.take(4).forEach { e -> repeat(HostBook.NO_GIVEAWAY_LOOKS) { HostBook.live(e.link) } }
+        HostBook.review(pool, emptySet(), { it })
+        assertEquals(0, pool.count { HostBook.benched(it.link) })
+        assertEquals(HostBook.ACTIVE_TARGET, HostBook.active().size)
+    }
+
+    @Test
     fun slowSwappedForWaiting() {
         // One more host than the target, so exactly one is waiting to swap in.
         val pool = entries(HostBook.ACTIVE_TARGET + 1)
@@ -102,15 +124,17 @@ class HostBookTest {
         Streams.followed = (1..10).map { "f$it" }
         assertEquals(HostBook.ACTIVE_TARGET, Streams.followedCount)
         assertEquals(10, Streams.entries.size)
-        // f3 is live but never has a giveaway: set aside, and dropped from the live list so
-        // the next reading of Followed Hosts brings in another host.
+        // f3 is live but never has a giveaway. The followed list is already at the target and the
+        // reader never finds more live hosts than that, so there is nothing to bring in: f3 keeps
+        // its place rather than shrink the rotation. The report still suggests unfollowing it.
         val quiet = Streams.profileLink("f3")
         repeat(HostBook.NO_GIVEAWAY_LOOKS) { HostBook.live(quiet) }
-        val said = HostBook.reviewNow(emptySet()) { Streams.profileName(it) ?: it }
-        assertTrue(said.any { "dropped f3" in it })
-        assertTrue(HostBook.benched(quiet))
-        assertFalse("f3" in Streams.followed)
-        assertFalse(Streams.entries.any { it.link == quiet })
+        HostBook.reviewNow(emptySet()) { Streams.profileName(it) ?: it }
+        assertFalse(HostBook.benched(quiet))
+        assertTrue("f3" in Streams.followed)
+        assertTrue(Streams.entries.any { it.link == quiet })
+        assertEquals(HostBook.Grade.NO_GIVEAWAYS, HostBook.verdict(quiet).grade)
+        assertEquals(HostBook.ACTIVE_TARGET, HostBook.active().size)
         val report = HostBook.reportNow { Streams.profileName(it) ?: it }
         assertTrue(report.contains("Followed Hosts"))
         assertTrue(report.contains("UNFOLLOW f3"))
