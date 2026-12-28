@@ -145,6 +145,8 @@ object HostBook {
     fun clear() {
         cache = mutableMapOf()
         activeCache = mutableListOf()
+        run.clear()
+        runStartedAt = 0L
         prefs?.edit()?.remove(KEY_BOOK)?.remove(KEY_ACTIVE)?.apply()
     }
 
