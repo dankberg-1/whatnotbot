@@ -55,6 +55,11 @@
   <string name="followed_none_live">Fewer than 2 followed hosts are live. Looking again in %d min</string>
   <string name="followed_reading">Reading Followed Hosts for hosts that are live</string>
   <string name="hosts_auto">Let the bot add and drop hosts</string>
+  <string name="hosts_clear">Clear report</string>
+  <string name="hosts_clear_confirm">This forgets every host completely: grades, rolls attended, giveaways seen, and the measured repost times that give exact roll timers. The report goes blank and every host starts as NEW. The bot relearns from the next run.</string>
+  <string name="hosts_clear_do">Clear</string>
+  <string name="hosts_clear_title">Clear host report?</string>
+  <string name="hosts_cleared">Host report cleared</string>
   <string name="hosts_auto_off">OFF: the bot rotates every host switched on below, or the first 8 live on Followed Hosts. It still grades every host, and saves a host report with recommended changes to Downloads when it stops.</string>
   <string name="hosts_auto_on">ON: the bot rotates up to %1$d hosts: from the hosts switched on below, or the first %1$d live on Followed Hosts. Hosts that are offline, never have a giveaway up, or have giveaways you cannot enter are set aside and tried again later. Slow hosts are swapped for better ones waiting. A host you are in a giveaway on is never dropped. A host report is saved to Downloads when the bot stops.</string>
   <string name="hosts_save">Save to Downloads</string>

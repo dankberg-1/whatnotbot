@@ -503,28 +503,17 @@ public final class MainActivity extends AppCompatActivity {
                 return seller == null ? link : seller;
             });
         }
-        new MaterialAlertDialogBuilder(this).setTitle(R.string.hosts_title).setMessage((CharSequence) text).setPositiveButton(R.string.hosts_share, new DialogInterface.OnClickListener() { // from class: com.whatnotbot.giveaway.MainActivity$$ExternalSyntheticLambda16
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.showHosts$lambda$3(MainActivity.this, text, dialogInterface, i);
-            }
-        }).setNeutralButton(R.string.hosts_save, new DialogInterface.OnClickListener() { // from class: com.whatnotbot.giveaway.MainActivity$$ExternalSyntheticLambda17
+        new MaterialAlertDialogBuilder(this).setTitle(R.string.hosts_title).setMessage((CharSequence) text).setPositiveButton(R.string.hosts_save, new DialogInterface.OnClickListener() { // from class: com.whatnotbot.giveaway.MainActivity$$ExternalSyntheticLambda16
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
                 MainActivity.showHosts$lambda$4(MainActivity.this, text, dialogInterface, i);
             }
+        }).setNeutralButton(R.string.hosts_clear, new DialogInterface.OnClickListener() { // from class: com.whatnotbot.giveaway.MainActivity$$ExternalSyntheticLambda17
+            @Override // android.content.DialogInterface.OnClickListener
+            public final void onClick(DialogInterface dialogInterface, int i) {
+                MainActivity.this.confirmClearHosts();
+            }
         }).setNegativeButton(R.string.close, (DialogInterface.OnClickListener) null).show();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public static final void showHosts$lambda$3(MainActivity this$0, String text, DialogInterface dialogInterface, int i) {
-        Intrinsics.checkNotNullParameter(this$0, "this$0");
-        Intrinsics.checkNotNullParameter(text, "$text");
-        Intent intent = new Intent("android.intent.action.SEND");
-        intent.setType("text/plain");
-        intent.putExtra("android.intent.extra.TEXT", text);
-        intent.putExtra("android.intent.extra.SUBJECT", this$0.getString(R.string.hosts_title));
-        this$0.startActivity(Intent.createChooser(intent, this$0.getString(R.string.hosts_share)));
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -533,6 +522,32 @@ public final class MainActivity extends AppCompatActivity {
         Intrinsics.checkNotNullParameter(text, "$text");
         String name = BotLog.INSTANCE.saveTextToDownloads(this$0, "giveaway-bot-hosts", text);
         Toast.makeText(this$0, name != null ? this$0.getString(R.string.hosts_saved, new Object[]{name}) : this$0.getString(R.string.hosts_save_failed), 1).show();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public final void confirmClearHosts() {
+        new MaterialAlertDialogBuilder(this).setTitle(R.string.hosts_clear_title).setMessage(R.string.hosts_clear_confirm).setPositiveButton(R.string.hosts_clear_do, new DialogInterface.OnClickListener() {
+            @Override // android.content.DialogInterface.OnClickListener
+            public final void onClick(DialogInterface dialogInterface, int i) {
+                MainActivity.this.clearHosts();
+            }
+        }).setNegativeButton(R.string.close, (DialogInterface.OnClickListener) null).show();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public final void clearHosts() {
+        StreamStats.INSTANCE.clear();
+        HostBook.INSTANCE.clear();
+        GiveawayAccessibilityService companion = GiveawayAccessibilityService.INSTANCE.getInstance();
+        if (companion != null) {
+            companion.resetRotation();
+        }
+        BotLog.INSTANCE.append(this, "Cleared the host report (app screen): every host forgotten, including repost times", BotLog.Kind.USER);
+        refreshSetup();
+        refreshStreams();
+        refreshRecentLog();
+        refreshStatus();
+        Toast.makeText(this, R.string.hosts_cleared, 1).show();
     }
 
     private final void refreshSourceLine() {
