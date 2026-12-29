@@ -10,7 +10,7 @@ public class Sim58 {
     static class H{String n;long a,b,post,roll=-1,last=-1;int id=0;}
     static long unseen,samples,skipped; static long real,claim,lost,entries,moves,logsLost,early,ghost; static boolean dump=Boolean.getBoolean("dump");
     static int cnt(H h){return (int)Math.min(250,(now-h.post)/1000);}
-    public static void main(String[] a)throws Exception{ int s0=Integer.parseInt(a[0]),s1=Integer.parseInt(a[1]); for(String kv:System.getProperty("knobs","").split(",")){if(kv.isEmpty())continue;String[] q=kv.split("=");java.lang.reflect.Field f=Rotation.class.getDeclaredField(q[0]);f.setAccessible(true);f.setDouble(null,Double.parseDouble(q[1]));}
+    public static void main(String[] a)throws Exception{ int s0=Integer.parseInt(a[0]),s1=Integer.parseInt(a[1]); for(String kv:System.getProperty("knobs","").split(",")){if(kv.isEmpty())continue;String[] q=kv.split("=");java.lang.reflect.Field f=Rotation.class.getDeclaredField(q[0]);f.setAccessible(true);double v=Double.parseDouble(q[1]);Class<?> t=f.getType();if(t==long.class)f.setLong(null,(long)v);else if(t==int.class)f.setInt(null,(int)v);else f.setDouble(null,v);}
         for(int s=s0;s<=s1;s++)run(s,60); double r=s1-s0+1;
         System.out.printf("really attended %.1f | bot claims %.1f | there but NOT entered %.1f | stream changes %.0f | lost-entry logs %.1f ended-early logs %.1f | streams not in a roll went unlooked at %.0fs on average | left a stream with a giveaway up, not entered %.1f%n",real/r,claim/r,ghost/r,moves/r,logsLost/r,early/r,unseen/1000.0/samples,skipped/r); }
     static void run(int seed,int min)throws Exception{
