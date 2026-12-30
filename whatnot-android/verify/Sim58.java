@@ -16,14 +16,19 @@ public class Sim58 {
     static void run(int seed,int min)throws Exception{
         StreamStats.INSTANCE.resetMemory();HostBook.INSTANCE.resetMemory(); Random w=new Random(seed),r=new Random(seed*31L+7);
         double lapse=Double.parseDouble(System.getProperty("lapse","0.3")),earlyP=Double.parseDouble(System.getProperty("early","0.03"));
+        int N=Integer.getInteger("streams",10);
+        // Scroll cost: finding a host in the Followed Hosts list means swiping to its (random) depth.
+        // perHost = ms added per host of depth. 325 = old scroll (calibrated so N=20 ~= 5.8s avg load,
+        // matching the real log); ~160 = app-67 scroll (bigger swipe + shorter settle, ~half the cost).
+        double perHost=Double.parseDouble(System.getProperty("perHost","325"));
         long[][] hb=Integer.getInteger("fast",0)==1?new long[][]{{1000,8000},{2000,10000},{3000,12000},{1000,6000},{2000,9000},{1000,10000},{5000,15000},{2000,8000}}
             :new long[][]{{5000,14000},{60000,300000},{10000,40000},{1000,60000},{8000,20000},{60000,300000},{5000,20000},{30000,90000}};
         List<H> hs=new ArrayList<>();List<Streams.Entry> es=new ArrayList<>();
-        for(int i=0;i<10;i++){H h=new H();h.n="hostname"+i;h.a=hb[i%8][0];h.b=hb[i%8][1];h.post=T0-w.nextInt(280_000);hs.add(h);es.add(new Streams.Entry("https://www.whatnot.com/user/"+h.n,false,h.n));}
+        for(int i=0;i<N;i++){H h=new H();h.n="hostname"+i;h.a=hb[i%8][0];h.b=hb[i%8][1];h.post=T0-w.nextInt(280_000);hs.add(h);es.add(new Streams.Entry("https://www.whatnot.com/user/"+h.n,false,h.n));}
         H[] on={null};long[] at={0},draw={0};boolean[] pend={false};Set<String> in=new HashSet<>();
         RotationEnv env=new RotationEnv(){public boolean busy(){return false;}public void closeEndedPopup(){}public void dumpScreen(String x){}
             public void log(String m){if(dump)System.out.printf("%d:%02d %s%n",(now-T0)/60000,(now-T0)/1000%60,m);if(m.contains("entry was lost"))logsLost++;if(m.contains("ended early"))early++;}
-            public boolean openLink(String l){moves++;if(on[0]!=null&&now>=draw[0]&&on[0].roll>0&&!in.contains(on[0].n+"#"+on[0].id)&&on[0].post<now-1200&&on[0].roll-now>4000){skipped++;if(dump)System.out.println("   ^^^ SKIPPED a giveaway up on "+on[0].n+", there "+(now-at[0])/1000.0+"s, badge drawn "+(now-draw[0])/1000.0+"s ago, up "+(now-on[0].post)/1000+"s");}if(on[0]!=null&&r.nextDouble()<lapse)in.remove(on[0].n+"#"+on[0].id);on[0]=hs.get(Integer.parseInt(l.substring(l.length()-1)));at[0]=now+2200+r.nextInt(1500);draw[0]=at[0]+300+r.nextInt(1300);return true;}
+            public boolean openLink(String l){moves++;if(on[0]!=null&&now>=draw[0]&&on[0].roll>0&&!in.contains(on[0].n+"#"+on[0].id)&&on[0].post<now-1200&&on[0].roll-now>4000){skipped++;if(dump)System.out.println("   ^^^ SKIPPED a giveaway up on "+on[0].n+", there "+(now-at[0])/1000.0+"s, badge drawn "+(now-draw[0])/1000.0+"s ago, up "+(now-on[0].post)/1000+"s");}if(on[0]!=null&&r.nextDouble()<lapse)in.remove(on[0].n+"#"+on[0].id);on[0]=hs.get(Integer.parseInt(l.substring(l.indexOf("hostname")+8)));int depth=r.nextInt(Math.max(1,N));at[0]=now+2200+r.nextInt(1500)+(long)(depth*perHost);draw[0]=at[0]+300+r.nextInt(1300);return true;}
             public boolean openLiveShow(int x){return false;}public void pressBack(){}public void rememberSeller(String x,String y){}public void startEntry(){pend[0]=true;}};
         Rotation rot=new Rotation(env);rot.setExactNames(true);rot.setMode(Rotation.Mode.valueOf(System.getProperty("mode","ORIGINAL")));now=T0;rot.start(es,(Function1<String,String>)(l->l.substring(l.lastIndexOf('/')+1)));
         java.lang.reflect.Method f=null;try{f=Rotation.class.getMethod("wantsFastTicks",long.class);}catch(NoSuchMethodException e){}
