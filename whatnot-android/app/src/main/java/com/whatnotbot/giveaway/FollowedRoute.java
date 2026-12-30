@@ -27,7 +27,7 @@ public final class FollowedRoute {
     public static final long PAGE_LOAD_WAIT_MS = 3000;
     public static final long PAGE_SETTLE_MS = 350;
     public static final int SCROLLS_MAX = 12;
-    public static final long SCROLL_SETTLE_MS = 600;
+    public static final long SCROLL_SETTLE_MS = 450;
     public static final long TAB_SETTLE_MS = 1200;
     public static final int TAPS_MAX = 2;
     public static final long TAP_WAIT_MS = 3500;
@@ -627,7 +627,7 @@ public final class FollowedRoute {
                       );
                       var2.scroll(this.down, this.scrollWay);
                       this.stepAt = var3;
-                      this.settleMs = 600L;
+                      this.settleMs = SCROLL_SETTLE_MS;
                    }
                 }
              }

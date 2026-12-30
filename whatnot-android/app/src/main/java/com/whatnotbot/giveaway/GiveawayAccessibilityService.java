@@ -81,7 +81,7 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final long BACK_LEFT_WITHIN_MS = 3000;
     private static final float BOTTOM_BAR_TOP_FRACTION = 0.88f;
     private static final long BRING_BACK_RETRY_MS = 15000;
-    public static final String BUILD_MARKER = "app-66";
+    public static final String BUILD_MARKER = "app-67";
     private static final long CARD_OPEN_TIMEOUT_MS = 5000;
     private static final float CARD_PANEL_FRACTION = 0.7f;
     private static final long CARD_POLL_INTERVAL_MS = 150;
@@ -112,9 +112,9 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
     private static final float MAX_BUTTON_HEIGHT_RATIO = 4.0f;
     private static final int MAX_ENTRY_TAPS = 2;
     private static final int MAX_OPEN_ATTEMPTS = 2;
-    private static final float PAGE_SWIPE_FROM = 0.72f;
-    private static final long PAGE_SWIPE_MS = 700;
-    private static final float PAGE_SWIPE_TO = 0.38f;
+    private static final float PAGE_SWIPE_FROM = 0.82f;
+    private static final long PAGE_SWIPE_MS = 600;
+    private static final float PAGE_SWIPE_TO = 0.26f;
     private static final long REPORT_EVERY_MS = 1800000;
     private static final long RESCAN_INTERVAL_MS = 180000;
     private static final long ROUTE_AWAY_MS = 1500;
@@ -886,18 +886,16 @@ public final class GiveawayAccessibilityService extends AccessibilityService {
         }
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         float x = metrics.widthPixels * 0.5f;
-        float f = metrics.heightPixels;
-        float f2 = PAGE_SWIPE_FROM;
-        float from = f * (down ? 0.72f : 0.38f);
-        float f3 = metrics.heightPixels;
-        if (down) {
-            f2 = 0.38f;
-        }
-        float to = f3 * f2;
+        float h = metrics.heightPixels;
+        // Each swipe covers more of the screen (PAGE_SWIPE_FROM..PAGE_SWIPE_TO) so a host far down a
+        // long Followed Hosts list is reached in fewer steps. Overshoot is self-correcting: the
+        // route reverses direction when it scrolls past the target.
+        float from = h * (down ? PAGE_SWIPE_FROM : PAGE_SWIPE_TO);
+        float to = h * (down ? PAGE_SWIPE_TO : PAGE_SWIPE_FROM);
         Path $this$scrollPage_u24lambda_u245 = new Path();
         $this$scrollPage_u24lambda_u245.moveTo(x, from);
         $this$scrollPage_u24lambda_u245.lineTo(x, to);
-        GestureDescription gesture = new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription($this$scrollPage_u24lambda_u245, 0L, 700L)).build();
+        GestureDescription gesture = new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription($this$scrollPage_u24lambda_u245, 0L, PAGE_SWIPE_MS)).build();
         if (!botGesture(gesture, new AccessibilityService.GestureResultCallback() { // from class: com.whatnotbot.giveaway.GiveawayAccessibilityService$scrollPage$callback$1
             @Override // android.accessibilityservice.AccessibilityService.GestureResultCallback
             public void onCancelled(GestureDescription gestureDescription) {
