@@ -179,4 +179,35 @@ class HostBookTest {
         HostBook.review(pool, emptySet(), { it })
         assertEquals(10, HostBook.active().size)
     }
+
+    @Test
+    fun whoToStarSeparatesBestFromWrongStars() {
+        val best = "https://www.whatnot.com/user/fast"
+        repeat(3) { StreamStats.recordRepost(best, 6_000L) }
+        val starredSlow = "https://www.whatnot.com/user/slowpinned"
+        repeat(3) { StreamStats.recordNoRepost(starredSlow) }
+        val pool = listOf(
+            Streams.Entry(best, false, "fast"),            // BEST, not starred -> STAR these
+            Streams.Entry(starredSlow, true, "slowpinned")  // SLOW, starred    -> UNSTAR these
+        )
+        val text = HostBook.report(pool, pool, { it }, emptyList())
+        assertTrue(text.contains("WHO TO STAR"))
+        val whoBlock = text.substringAfter("WHO TO STAR").substringBefore("RECOMMENDED CHANGES")
+        val starGroup = whoBlock.substringAfter("STAR these (BEST").substringBefore("UNSTAR these")
+        val unstarGroup = whoBlock.substringAfter("UNSTAR these")
+        assertTrue(starGroup.contains(best))
+        assertFalse(starGroup.contains(starredSlow))
+        assertTrue(unstarGroup.contains(starredSlow))
+        assertFalse(unstarGroup.contains(best))
+    }
+
+    @Test
+    fun followedModeHasNoStarSection() {
+        val l = "https://www.whatnot.com/user/fast"
+        repeat(3) { StreamStats.recordRepost(l, 6_000L) }
+        val pool = listOf(Streams.Entry(l, false, "fast"))
+        val text = HostBook.report(pool, pool, { it }, emptyList(), followedMode = true)
+        assertFalse(text.contains("WHO TO STAR"))
+        assertTrue(text.contains("KEEP"))
+    }
 }

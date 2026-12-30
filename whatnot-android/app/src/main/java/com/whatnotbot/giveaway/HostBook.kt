@@ -397,6 +397,36 @@ object HostBook {
         lines += ""
 
         val graded = everyListed.map { it to verdict(it.link) }
+
+        if (!followedMode) {
+            lines += "WHO TO STAR"
+            lines += "  (A star pins a host so it always rotates. Star your BEST hosts - the ones with"
+            lines += "   exact roll times - and leave the rest unstarred so they never crowd a BEST host out.)"
+            val best = graded.filter { it.second.grade == Grade.BEST }
+            val toStar = best.filter { !it.first.starred }
+            val starredBest = best.filter { it.first.starred }
+            val wrongStar = graded.filter { it.first.starred && it.second.grade != Grade.BEST }
+            if (best.isEmpty()) {
+                lines += "  No host is graded BEST yet - run longer (3 repost times needed), or star the GOOD hosts below."
+            }
+            if (toStar.isNotEmpty()) {
+                lines += "  STAR these (BEST, not starred yet):"
+                for ((e, v) in toStar) lines += "    ${name(e.link)} - ${v.why}"
+            }
+            if (starredBest.isNotEmpty()) {
+                lines += "  Already starred, keep them (BEST):"
+                for ((e, _) in starredBest) lines += "    ${name(e.link)}"
+            }
+            if (wrongStar.isNotEmpty()) {
+                lines += "  UNSTAR these (starred but graded lower - they pin a slot a BEST host could use):"
+                for ((e, v) in wrongStar) lines += "    ${name(e.link)} - ${v.grade.word}: ${v.why}"
+            }
+            if (best.isNotEmpty() && toStar.isEmpty() && wrongStar.isEmpty()) {
+                lines += "  Your stars are spot on - every BEST host is starred and nothing else is."
+            }
+            lines += ""
+        }
+
         lines += "RECOMMENDED CHANGES"
         val recs = mutableListOf<String>()
         for ((e, v) in graded.filter { it.second.grade.dropped }) {
@@ -408,8 +438,10 @@ object HostBook {
         for ((e, v) in graded.filter { it.second.grade == Grade.SLOW }) {
             recs += "  REPLACE ${name(e.link)} - SLOW: ${v.why}"
         }
-        for ((e, v) in graded.filter { it.second.grade == Grade.BEST && !it.first.starred }) {
-            recs += if (followedMode) "  KEEP    ${name(e.link)} - BEST: ${v.why}" else "  STAR    ${name(e.link)} - BEST: ${v.why}"
+        if (followedMode) {
+            for ((e, v) in graded.filter { it.second.grade == Grade.BEST }) {
+                recs += "  KEEP    ${name(e.link)} - BEST: ${v.why}"
+            }
         }
         for ((e, v) in graded.filter { it.second.grade.rank <= Grade.GOOD.rank && it.first.link !in on }) {
             recs += "  SWITCH ON ${name(e.link)} - ${v.grade.word}: ${v.why}"
