@@ -3262,7 +3262,10 @@ public final class Rotation {
         // time: worth less than a timed host's near-certain roll, so the bot does not leave a sure
         // roll to sit on it. Still entered when convenient, just not chased. Once it is judged a
         // non-reposter it is an ordinary (not extra-penalised) roll.
-        if (typical == null && stats.getNoReposts() < NO_REPOST_HABIT) {
+        // Exception: if this host has a sure roll RIGHT NOW (seen posted, so exact()), that roll IS
+        // timed - value it at full worth so the bot does not wander off and miss it just because it
+        // has not yet learned the host's typical repost (needs NO_REPOST_HABIT reposts).
+        if (typical == null && stats.getNoReposts() < NO_REPOST_HABIT && !slot.exact()) {
             return base * UNTIMED_WORTH;
         }
         return base;
