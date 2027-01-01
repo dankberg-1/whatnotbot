@@ -144,22 +144,39 @@ object Streams {
     fun sellerFor(link: String): String? =
         sellers()[link]?.takeIf { isSellerName(it) } ?: profileName(link)
 
-    /**
-     * Whether text read from the top of the screen can be a seller's name. Whatnot's
-     * browse page has "Search Whatnot" there, and it once got saved as a stream's name.
-     */
     /** A Whatnot username: what can follow `whatnot.com/user/`. */
     private val USERNAME = Regex("""[A-Za-z0-9_.-]{2,40}""")
 
     private val PROFILE_PATH = Regex("""whatnot\.com/user/([A-Za-z0-9_.-]+)""", RegexOption.IGNORE_CASE)
+
+    /** Promo lines, labels and banners the top strip can carry that are not a seller's name. */
+    private val NOT_A_NAME = listOf(
+        "offer", "shipping", "support", "bundl", "follower", "following", "giveaway",
+        "welcome", "subscribe", "http", "www.", "email", " starts", "entries", "viewer"
+    )
 
     fun profileLink(username: String): String = "https://www.whatnot.com/user/$username"
 
     /** The seller a profile link is for, or null for a show link. */
     fun profileName(link: String): String? = PROFILE_PATH.find(link)?.groupValues?.get(1)
 
-    fun isSellerName(text: String): Boolean =
-        text.isNotBlank() && !text.startsWith("Search", ignoreCase = true)
+    /**
+     * Whether text read from the top of the screen can be a seller's name - a handle like
+     * `wethehobby` or a short display name like `Cardboard 47`, not a promo banner, a label,
+     * or a sentence. The browse page's "Search Whatnot" once got saved as a name, and a
+     * stream's "This seller offers Weekly Bundling" banner did too. A rejected name falls
+     * back to the username from the link (see [sellerFor]), so being strict here only changes
+     * the label shown, never which host is which.
+     */
+    fun isSellerName(text: String): Boolean {
+        val t = text.trim()
+        if (t.length !in 2..28) return false
+        if (t.startsWith("Search", ignoreCase = true)) return false
+        if (t.any { it in ":/$@!?•|" }) return false
+        if (t.split(Regex("\\s+")).size > 4) return false
+        val low = t.lowercase()
+        return NOT_A_NAME.none { low.contains(it) }
+    }
 
     /** Empties the list: every stream, the names read off them, and which were switched off. */
     fun clear() {
